@@ -4,7 +4,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 
 ## 1. Contract
 
-- [ ] 1.1 Test: the schema has the mutations `updateProhibitedWord` and `deleteProhibitedWord`, and does not have `setProhibitedWordActive`. Then update `contracts/graphql/moderation.graphqls`.
+- [x] 1.1 Test: the schema has the mutations `updateProhibitedWord` and `deleteProhibitedWord`, and does not have `setProhibitedWordActive`. Then update `contracts/graphql/moderation.graphqls`.
 
 ## 2. Editing words
 

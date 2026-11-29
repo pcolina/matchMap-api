@@ -22,5 +22,6 @@ extend type Query {
 
 extend type Mutation {
   createProhibitedWord(word: String!, category: ProhibitedCategory!, language: String!): ProhibitedWord!
-  setProhibitedWordActive(id: ID!, active: Boolean!): ProhibitedWord!
+  updateProhibitedWord(id: ID!, word: String!, category: ProhibitedCategory!, language: String!, active: Boolean!): ProhibitedWord!
+  deleteProhibitedWord(id: ID!): Boolean!
 }
