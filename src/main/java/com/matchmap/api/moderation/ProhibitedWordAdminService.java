@@ -58,6 +58,9 @@ class ProhibitedWordAdminService {
   @RequiresAdmin
   @Transactional
   boolean delete(UUID id) {
+    if (!words.exists(id)) {
+      throw ModerationException.invalid("id", "Word does not exist");
+    }
     words.delete(id);
     wordCache.reload();
     return true;

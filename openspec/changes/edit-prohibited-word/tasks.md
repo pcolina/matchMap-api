@@ -19,7 +19,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 ## 3. Deleting words
 
 - [x] 3.1 Test: an administrator deletes a word, the row is removed, the word is no longer listed and a username that contained it is not blocked. Covers "Administrator deletes a word". Then add the `delete` operation.
-- [ ] 3.2 Test: a delete of an unknown id fails with `VALIDATION_FAILED` and field `id`, and no row is removed. Covers "Delete of an unknown word id is rejected". Then add the existence check to `delete`.
+- [x] 3.2 Test: a delete of an unknown id fails with `VALIDATION_FAILED` and field `id`, and no row is removed. Covers "Delete of an unknown word id is rejected". Then add the existence check to `delete`.
 - [ ] 3.3 Test: a deleted word stops blocking usernames at once. Covers "Deleted word applies at once". Then reload the cache after each delete.
 
 ## 4. Removing deactivation

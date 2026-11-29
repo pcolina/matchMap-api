@@ -332,6 +332,19 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Delete of an unknown word id is rejected")
+  void deleteOfAnUnknownWordIdIsRejected() throws Exception {
+    String admin = signedInAccount(true);
+    call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+
+    JsonNode deleted = call(DELETE, Map.of("id", UUID.randomUUID().toString()), admin);
+
+    assertThat(deleted.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
+    assertThat(deleted.at("/errors/0/extensions/field").asString()).isEqualTo("id");
+    assertThat(count()).isEqualTo(1);
+  }
+
+  @Test
   @DisplayName("Edit of an unknown word id is rejected")
   void editOfAnUnknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);
