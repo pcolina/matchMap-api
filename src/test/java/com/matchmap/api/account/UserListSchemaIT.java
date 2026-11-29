@@ -22,10 +22,7 @@ class UserListSchemaIT {
 
   @Test
   void usersQueryTakesPageAndPageSize() {
-    var response =
-        graphql(
-            body(
-                "{ __type(name: \"Query\") { fields { name args { name } } } }"));
+    var response = graphql(body("{ __type(name: \"Query\") { fields { name args { name } } } }"));
 
     assertThat(response)
         .bodyJson()
@@ -36,8 +33,7 @@ class UserListSchemaIT {
 
   @Test
   void userSummaryHasNoSecretOrProfileFields() {
-    var response =
-        graphql(body("{ __type(name: \"UserSummary\") { fields { name } } }"));
+    var response = graphql(body("{ __type(name: \"UserSummary\") { fields { name } } }"));
 
     assertThat(response)
         .bodyJson()

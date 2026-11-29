@@ -19,9 +19,6 @@ public class AccountRoles {
     } catch (IllegalArgumentException e) {
       return false;
     }
-    return accounts
-        .findById(id)
-        .map(account -> account.getRole() == UserRole.ADMIN)
-        .orElse(false);
+    return accounts.findById(id).map(account -> account.getRole() == UserRole.ADMIN).orElse(false);
   }
 }
