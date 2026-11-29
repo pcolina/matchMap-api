@@ -19,7 +19,7 @@ import org.springframework.dao.DuplicateKeyException;
 class ProhibitedWordAdminServiceTest {
 
   @Test
-  @DisplayName("A unique violation during an edit is reported as a duplicate word")
+  @DisplayName("Concurrent edit that duplicates another word is rejected")
   void uniqueViolationOnUpdateIsReportedAsDuplicateWord() {
     var words = mock(ProhibitedWordRepository.class);
     var cache = mock(WordCache.class);

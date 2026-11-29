@@ -203,7 +203,8 @@ class ProhibitedWordAdminIT {
     JsonNode changed =
         call(
             UPDATE,
-            Map.of("id", id, "word", "Example", "category", "HATE", "language", "en", "active", true),
+            Map.of(
+                "id", id, "word", "Example", "category", "HATE", "language", "en", "active", true),
             admin);
 
     assertThat(changed.at("/data/updateProhibitedWord/active").asBoolean()).isTrue();
@@ -237,7 +238,9 @@ class ProhibitedWordAdminIT {
     assertThat(count()).isEqualTo(2);
     assertThat(
             jdbcTemplate.queryForObject(
-                "SELECT word FROM prohibited_word WHERE id = ?", String.class, UUID.fromString(otherId)))
+                "SELECT word FROM prohibited_word WHERE id = ?",
+                String.class,
+                UUID.fromString(otherId)))
         .isEqualTo("Other");
   }
 
@@ -258,11 +261,16 @@ class ProhibitedWordAdminIT {
         call(
             UPDATE,
             Map.of(
-                "id", id,
-                "word", "x".repeat(101),
-                "category", "HATE",
-                "language", "en",
-                "active", true),
+                "id",
+                id,
+                "word",
+                "x".repeat(101),
+                "category",
+                "HATE",
+                "language",
+                "en",
+                "active",
+                true),
             admin);
     JsonNode badLanguage =
         call(
@@ -278,7 +286,8 @@ class ProhibitedWordAdminIT {
     assertThat(blank.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
     assertThat(blank.at("/errors/0/extensions/field").asString()).isEqualTo("word");
     assertThat(tooLong.at("/errors/0/extensions/field").asString()).isEqualTo("word");
-    assertThat(badLanguage.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
+    assertThat(badLanguage.at("/errors/0/extensions/code").asString())
+        .isEqualTo("VALIDATION_FAILED");
     assertThat(badLanguage.at("/errors/0/extensions/field").asString()).isEqualTo("language");
     assertThat(
             jdbcTemplate.queryForObject(

@@ -32,4 +32,4 @@ Every task follows TDD: write the failing test first, run it and show it failing
 
 ## 6. Scenarios
 
-- [ ] 6.1 Test: every scenario of `prohibited-word-admin` is named by a test with `@DisplayName`, checked by `ProhibitedWordScenarioCoverageIT`. Then fix any scenario without a test.
+- [x] 6.1 Test: every scenario of `prohibited-word-admin` is named by a test with `@DisplayName`, checked by `ProhibitedWordScenarioCoverageIT`. Then fix any scenario without a test.
