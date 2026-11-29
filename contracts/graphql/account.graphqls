@@ -47,6 +47,23 @@ type Mutation {
   completeFirstVisit: User!
 }
 
+type UserSummary {
+  id: ID!
+  email: String!
+  username: String!
+  role: UserRole!
+  createdAt: String!
+}
+
+type UserPage {
+  items: [UserSummary!]!
+  page: Int!
+  pageSize: Int!
+  totalItems: Int!
+  totalPages: Int!
+}
+
 extend type Query {
   me: User!
+  users(page: Int = 1, pageSize: Int = 20): UserPage!
 }
