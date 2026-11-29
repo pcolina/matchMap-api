@@ -26,7 +26,7 @@ class ProhibitedWordAdminServiceTest {
     var id = UUID.randomUUID();
     when(words.exists(id)).thenReturn(true);
     when(words.existsOther(anyString(), anyString(), any())).thenReturn(false);
-    doThrow(new DuplicateKeyException("uk_prohibited_word_normalized_category"))
+    doThrow(new DuplicateKeyException("uk_prohibited_word_normalized_language"))
         .when(words)
         .update(any(), anyString(), anyString(), anyString(), anyString(), anyBoolean());
     var service = new ProhibitedWordAdminService(words, cache);

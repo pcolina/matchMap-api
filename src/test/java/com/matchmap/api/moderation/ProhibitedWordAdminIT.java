@@ -2,6 +2,7 @@ package com.matchmap.api.moderation;
 
 import static com.matchmap.api.support.GraphqlRequests.uniqueSuffix;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.matchmap.api.TestcontainersConfiguration;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -88,6 +90,49 @@ class ProhibitedWordAdminIT {
         .doesNotContain("E-x-a-m-p-l-e")
         .doesNotContain("Example");
     assertThat(count()).isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("Same word in another category of the same language is rejected")
+  void sameWordInAnotherCategoryOfTheSameLanguageIsRejected() throws Exception {
+    String admin = signedInAccount(true);
+    call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "es"), admin);
+
+    JsonNode duplicate =
+        call(CREATE, Map.of("word", "Example", "category", "SEXUAL", "language", "es"), admin);
+
+    assertThat(duplicate.at("/errors/0/extensions/code").asString()).isEqualTo("DUPLICATE_WORD");
+    assertThat(count()).isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("Same word in another language is accepted")
+  void sameWordInAnotherLanguageIsAccepted() throws Exception {
+    String admin = signedInAccount(true);
+    call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+
+    JsonNode other =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "es"), admin);
+
+    assertThat(other.at("/errors").isMissingNode()).isTrue();
+    assertThat(count()).isEqualTo(2);
+  }
+
+  @Test
+  @DisplayName("Same word in another category of the same language is rejected by the database")
+  void sameWordInAnotherCategoryOfTheSameLanguageIsRejectedByTheDatabase() {
+    jdbcTemplate.update(
+        "INSERT INTO prohibited_word (id, word, normalized, category, language, active,"
+            + " created_at, updated_at) VALUES (gen_random_uuid(), 'Example', 'example', 'HATE',"
+            + " 'es', true, now(), now())");
+
+    assertThatThrownBy(
+            () ->
+                jdbcTemplate.update(
+                    "INSERT INTO prohibited_word (id, word, normalized, category, language,"
+                        + " active, created_at, updated_at) VALUES (gen_random_uuid(), 'Example',"
+                        + " 'example', 'SEXUAL', 'es', true, now(), now())"))
+        .isInstanceOf(DuplicateKeyException.class);
   }
 
   @Test
@@ -242,6 +287,31 @@ class ProhibitedWordAdminIT {
                 String.class,
                 UUID.fromString(otherId)))
         .isEqualTo("Other");
+  }
+
+  @Test
+  @DisplayName("Edit that duplicates another word of the same language in another category is rejected")
+  void editThatDuplicatesAnotherWordOfTheSameLanguageInAnotherCategoryIsRejected()
+      throws Exception {
+    String admin = signedInAccount(true);
+    call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "es"), admin);
+    JsonNode other =
+        call(CREATE, Map.of("word", "Other", "category", "SEXUAL", "language", "es"), admin);
+    String otherId = other.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode edited =
+        call(
+            UPDATE,
+            Map.of(
+                "id", otherId,
+                "word", "Example",
+                "category", "SEXUAL",
+                "language", "es",
+                "active", true),
+            admin);
+
+    assertThat(edited.at("/errors/0/extensions/code").asString()).isEqualTo("DUPLICATE_WORD");
+    assertThat(count()).isEqualTo(2);
   }
 
   @Test
