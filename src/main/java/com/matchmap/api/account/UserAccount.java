@@ -90,6 +90,10 @@ public class UserAccount {
     this.role = role;
   }
 
+  void changePassword(String passwordHash) {
+    this.passwordHash = passwordHash;
+  }
+
   void changeStatus(UserStatus status) {
     this.status = status;
   }

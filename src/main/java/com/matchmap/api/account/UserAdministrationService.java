@@ -1,6 +1,5 @@
 package com.matchmap.api.account;
 
-import com.matchmap.api.moderation.UsernameModeration;
 import jakarta.validation.Validator;
 import java.time.Instant;
 import java.util.Locale;
@@ -17,8 +16,7 @@ class UserAdministrationService {
   private final UserAccountRepository accounts;
   private final PasswordEncoder passwordEncoder;
   private final Validator validator;
-  private final UsernameGenerator usernames;
-  private final UsernameModeration moderation;
+  private final UsernameAssigner usernames;
   private final TemporaryPasswordGenerator temporaryPasswords;
   private final ApplicationEventPublisher events;
 
@@ -26,15 +24,13 @@ class UserAdministrationService {
       UserAccountRepository accounts,
       PasswordEncoder passwordEncoder,
       Validator validator,
-      UsernameGenerator usernames,
-      UsernameModeration moderation,
+      UsernameAssigner usernames,
       TemporaryPasswordGenerator temporaryPasswords,
       ApplicationEventPublisher events) {
     this.accounts = accounts;
     this.passwordEncoder = passwordEncoder;
     this.validator = validator;
     this.usernames = usernames;
-    this.moderation = moderation;
     this.temporaryPasswords = temporaryPasswords;
     this.events = events;
   }
@@ -46,7 +42,7 @@ class UserAdministrationService {
     if (accounts.existsByEmail(email)) {
       throw AccountException.emailTaken();
     }
-    var username = assignUsername(email);
+    var username = usernames.assign(email);
     var password = temporaryPasswords.generate();
     var account =
         new UserAccount(
@@ -64,14 +60,19 @@ class UserAdministrationService {
   }
 
   @Transactional
-  UserAccount update(String accountId, UpdateUserInput input) {
+  UserAccount update(String accountId, UpdateUserInput input, UUID actorId) {
     if (input.role() == null && input.status() == null) {
       throw AccountException.validationFailed("input");
     }
     if (input.status() == UserStatus.NEW) {
       throw AccountException.validationFailed("status");
     }
-    var account = accounts.findById(parseId(accountId)).orElseThrow(AccountException::notFound);
+    var targetId = parseId(accountId);
+    var account = accounts.findById(targetId).orElseThrow(AccountException::notFound);
+    if (targetId.equals(actorId)
+        && (input.status() == UserStatus.INACTIVE || input.role() == UserRole.USER)) {
+      throw AccountException.selfChangeNotAllowed();
+    }
     if (input.role() != null) {
       account.changeRole(input.role());
     }
@@ -96,14 +97,5 @@ class UserAdministrationService {
     if (!validator.validate(new CreateUserRequest(email)).isEmpty()) {
       throw AccountException.validationFailed("email");
     }
-  }
-
-  private String assignUsername(String email) {
-    if (!moderation.isBlocked(usernames.baseFor(email))) {
-      return usernames.generate(email, accounts::existsByUsername);
-    }
-    return usernames
-        .fallbackUsername(accounts::existsByUsername)
-        .orElseThrow(() -> new IllegalStateException("No free fallback username"));
   }
 }

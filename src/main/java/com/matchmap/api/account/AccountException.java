@@ -13,6 +13,19 @@ class AccountException extends RuntimeException {
     this.field = field;
   }
 
+  static AccountException invalidCredentials() {
+    return new AccountException("INVALID_CREDENTIALS", null, "Current password is incorrect");
+  }
+
+  static AccountException selfChangeNotAllowed() {
+    return new AccountException(
+        "SELF_CHANGE_NOT_ALLOWED", null, "An administrator cannot change their own status or role");
+  }
+
+  static AccountException passwordInvalid(String field) {
+    return new AccountException("PASSWORD_INVALID", field, "Invalid password");
+  }
+
   static AccountException notFound() {
     return new AccountException("NOT_FOUND", null, "Account not found");
   }

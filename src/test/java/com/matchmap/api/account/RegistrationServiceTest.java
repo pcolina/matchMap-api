@@ -28,7 +28,11 @@ class RegistrationServiceTest {
     when(moderation.isBlocked("nazi")).thenReturn(true);
     when(usernames.fallbackUsername(any())).thenReturn(Optional.empty());
     var service =
-        new RegistrationService(accounts, passwordEncoder, validator, usernames, moderation);
+        new RegistrationService(
+            accounts,
+            passwordEncoder,
+            validator,
+            new UsernameAssigner(accounts, usernames, moderation));
 
     assertThatThrownBy(
             () -> service.register(new RegisterInput("nazi@example.com", "Correcthorse1!")))
