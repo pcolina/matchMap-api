@@ -13,7 +13,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 - [x] 2.3 Test: an administrator sets the active flag of an inactive word to true, and a matching username is blocked again. Covers "Administrator reactivates a word by editing it". Then make the update apply the flag.
 - [x] 2.4 Test: an edit that makes the normalized form and category equal to another word is rejected with `DUPLICATE_WORD`, the row is unchanged and the message does not contain the word. Covers "Edit that duplicates another word is rejected". Then add `existsOther` excluding the edited id. Test first: a database unique-constraint violation during an update is mapped to `DUPLICATE_WORD` and the row keeps its previous values. Covers "Concurrent edit that duplicates another word is rejected". Then add the transaction and the mapping.
 - [x] 2.5 Test: an edit with a blank or over-long word, or a language outside 2 to 5 characters, fails with `VALIDATION_FAILED` and the matching field, and the row is unchanged. Covers "Edit with an invalid word is rejected". Then move the create validation into a shared method used by `update`.
-- [ ] 2.6 Test: an edit of an unknown id fails with `VALIDATION_FAILED` and field `id`. Covers "Edit of an unknown word id is rejected". Then add the existence check to `update`.
+- [x] 2.6 Test: an edit of an unknown id fails with `VALIDATION_FAILED` and field `id`. Covers "Edit of an unknown word id is rejected". Then add the existence check to `update`.
 - [ ] 2.7 Test: an edited word blocks a username with its new text at once, with no wait for the scheduled reload. Covers "Edited word applies at once". Then reload the cache after each edit.
 
 ## 3. Deleting words

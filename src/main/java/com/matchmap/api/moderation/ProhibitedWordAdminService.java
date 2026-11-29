@@ -39,6 +39,9 @@ class ProhibitedWordAdminService {
   @RequiresAdmin
   @Transactional
   ProhibitedWord update(UUID id, String word, String category, String language, boolean active) {
+    if (!words.exists(id)) {
+      throw ModerationException.invalid("id", "Word does not exist");
+    }
     String normalized = validatedNormalized(word, language);
     if (words.existsOther(normalized, category, id)) {
       throw ModerationException.duplicateWord();
