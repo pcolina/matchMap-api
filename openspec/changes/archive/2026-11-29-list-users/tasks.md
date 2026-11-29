@@ -31,5 +31,5 @@ Each task is one commit. Each task writes its failing test first, runs it and sh
 
 ## 5. Verification
 
-- [ ] 5.1 Run `.\gradlew.bat check` with `GITHUB_HEAD_REF=list-users` and show it passing.
-- [ ] 5.2 Restart the local API with the new build (`docker compose -f infra/docker/docker-compose.yml up -d --build`), then confirm `/actuator/health` is UP and `users` answers for an administrator. Manual Bruno tests are done by the owner after this step.
+- [x] 5.1 Run `.\gradlew.bat check` with `GITHUB_HEAD_REF=list-users` and show it passing.
+- [x] 5.2 Restart the local API with the new build (`docker compose -f infra/docker/docker-compose.yml up -d --build`), then confirm `/actuator/health` is UP and `users` answers for an administrator. Manual Bruno tests are done by the owner after this step.
