@@ -174,6 +174,52 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Administrator deactivates a word by editing it")
+  void administratorDeactivatesAWordByEditingIt() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode changed =
+        call(
+            UPDATE,
+            Map.of(
+                "id", id,
+                "word", "Example",
+                "category", "HATE",
+                "language", "en",
+                "active", false),
+            admin);
+
+    assertThat(changed.at("/data/updateProhibitedWord/active").asBoolean()).isFalse();
+    assertThat(count()).isEqualTo(1);
+    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isFalse();
+  }
+
+  @Test
+  @DisplayName("Administrator reactivates a word by editing it")
+  void administratorReactivatesAWordByEditingIt() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+    call(
+        UPDATE,
+        Map.of("id", id, "word", "Example", "category", "HATE", "language", "en", "active", false),
+        admin);
+
+    JsonNode changed =
+        call(
+            UPDATE,
+            Map.of("id", id, "word", "Example", "category", "HATE", "language", "en", "active", true),
+            admin);
+
+    assertThat(changed.at("/data/updateProhibitedWord/active").asBoolean()).isTrue();
+    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isTrue();
+  }
+
+  @Test
   @DisplayName("Unknown word id is rejected")
   void unknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);
