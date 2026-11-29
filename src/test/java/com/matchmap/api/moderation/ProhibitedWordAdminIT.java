@@ -290,7 +290,8 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
-  @DisplayName("Edit that duplicates another word of the same language in another category is rejected")
+  @DisplayName(
+      "Edit that duplicates another word of the same language in another category is rejected")
   void editThatDuplicatesAnotherWordOfTheSameLanguageInAnotherCategoryIsRejected()
       throws Exception {
     String admin = signedInAccount(true);

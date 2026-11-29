@@ -36,7 +36,7 @@ class ProhibitedWordScenarioCoverageIT {
       }
     }
 
-    assertThat(scenarios).hasSize(17);
+    assertThat(scenarios).hasSize(19);
     for (String scenario : scenarios) {
       assertThat(displayNames)
           .as("no test names the scenario '%s'", scenario)

@@ -18,4 +18,4 @@
 
 ## 4. Spec and coverage
 
-- [ ] 4.1 Update `ProhibitedWordScenarioCoverageIT` to expect 19 scenarios, and name each new scenario in a test: "Same word in another category of the same language is rejected" and "Same word in another language is accepted". Covers the scenario coverage rule.
+- [x] 4.1 Update `ProhibitedWordScenarioCoverageIT` to expect 19 scenarios, and name each new scenario in a test: "Same word in another category of the same language is rejected" and "Same word in another language is accepted". Covers the scenario coverage rule.
