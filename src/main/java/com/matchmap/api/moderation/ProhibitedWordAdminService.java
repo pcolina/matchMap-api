@@ -22,16 +22,7 @@ class ProhibitedWordAdminService {
   @RequiresAdmin
   @Transactional
   ProhibitedWord create(String word, String category, String language) {
-    if (word == null || word.isBlank() || word.strip().length() > 100) {
-      throw ModerationException.invalid("word", "Word must be 1 to 100 characters");
-    }
-    if (language == null || language.length() < 2 || language.length() > 5) {
-      throw ModerationException.invalid("language", "Language must be 2 to 5 characters");
-    }
-    String normalized = normalizer.normalize(word.strip());
-    if (normalized.isEmpty() || normalized.length() > 100) {
-      throw ModerationException.invalid("word", "Word has no letters to match");
-    }
+    String normalized = validatedNormalized(word, language);
     if (words.exists(normalized, category)) {
       throw ModerationException.duplicateWord();
     }
@@ -48,7 +39,7 @@ class ProhibitedWordAdminService {
   @RequiresAdmin
   @Transactional
   ProhibitedWord update(UUID id, String word, String category, String language, boolean active) {
-    String normalized = normalizer.normalize(word.strip());
+    String normalized = validatedNormalized(word, language);
     if (words.existsOther(normalized, category, id)) {
       throw ModerationException.duplicateWord();
     }
@@ -70,5 +61,19 @@ class ProhibitedWordAdminService {
     words.setActive(id, active);
     wordCache.reload();
     return words.find(id);
+  }
+
+  private String validatedNormalized(String word, String language) {
+    if (word == null || word.isBlank() || word.strip().length() > 100) {
+      throw ModerationException.invalid("word", "Word must be 1 to 100 characters");
+    }
+    if (language == null || language.length() < 2 || language.length() > 5) {
+      throw ModerationException.invalid("language", "Language must be 2 to 5 characters");
+    }
+    String normalized = normalizer.normalize(word.strip());
+    if (normalized.isEmpty() || normalized.length() > 100) {
+      throw ModerationException.invalid("word", "Word has no letters to match");
+    }
+    return normalized;
   }
 }

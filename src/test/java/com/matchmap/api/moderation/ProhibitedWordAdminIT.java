@@ -251,6 +251,51 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Edit with an invalid word is rejected")
+  void editWithAnInvalidWordIsRejected() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode blank =
+        call(
+            UPDATE,
+            Map.of("id", id, "word", "   ", "category", "HATE", "language", "en", "active", true),
+            admin);
+    JsonNode tooLong =
+        call(
+            UPDATE,
+            Map.of(
+                "id", id,
+                "word", "x".repeat(101),
+                "category", "HATE",
+                "language", "en",
+                "active", true),
+            admin);
+    JsonNode badLanguage =
+        call(
+            UPDATE,
+            Map.of(
+                "id", id,
+                "word", "Example",
+                "category", "HATE",
+                "language", "e",
+                "active", true),
+            admin);
+
+    assertThat(blank.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
+    assertThat(blank.at("/errors/0/extensions/field").asString()).isEqualTo("word");
+    assertThat(tooLong.at("/errors/0/extensions/field").asString()).isEqualTo("word");
+    assertThat(badLanguage.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
+    assertThat(badLanguage.at("/errors/0/extensions/field").asString()).isEqualTo("language");
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT word FROM prohibited_word WHERE id = ?", String.class, UUID.fromString(id)))
+        .isEqualTo("Example");
+  }
+
+  @Test
   @DisplayName("Unknown word id is rejected")
   void unknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);
