@@ -3,6 +3,7 @@ package com.matchmap.api.moderation;
 import com.matchmap.api.account.RequiresAdmin;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +49,14 @@ class ProhibitedWordAdminService {
   @Transactional
   ProhibitedWord update(UUID id, String word, String category, String language, boolean active) {
     String normalized = normalizer.normalize(word.strip());
-    words.update(id, word, normalized, category, language, active);
+    if (words.existsOther(normalized, category, id)) {
+      throw ModerationException.duplicateWord();
+    }
+    try {
+      words.update(id, word, normalized, category, language, active);
+    } catch (DuplicateKeyException e) {
+      throw ModerationException.duplicateWord();
+    }
     wordCache.reload();
     return words.find(id);
   }

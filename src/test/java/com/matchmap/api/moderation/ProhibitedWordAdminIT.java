@@ -220,6 +220,37 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Edit that duplicates another word is rejected")
+  void editThatDuplicatesAnotherWordIsRejected() throws Exception {
+    String admin = signedInAccount(true);
+    call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    JsonNode other =
+        call(CREATE, Map.of("word", "Other", "category", "HATE", "language", "en"), admin);
+    String otherId = other.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode edited =
+        call(
+            UPDATE,
+            Map.of(
+                "id", otherId,
+                "word", "E-x-a-m-p-l-e",
+                "category", "HATE",
+                "language", "en",
+                "active", true),
+            admin);
+
+    assertThat(edited.at("/errors/0/extensions/code").asString()).isEqualTo("DUPLICATE_WORD");
+    assertThat(edited.at("/errors/0/message").asString())
+        .doesNotContain("E-x-a-m-p-l-e")
+        .doesNotContain("Example");
+    assertThat(count()).isEqualTo(2);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT word FROM prohibited_word WHERE id = ?", String.class, UUID.fromString(otherId)))
+        .isEqualTo("Other");
+  }
+
+  @Test
   @DisplayName("Unknown word id is rejected")
   void unknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);

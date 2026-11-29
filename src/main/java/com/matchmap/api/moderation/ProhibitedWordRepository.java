@@ -26,6 +26,17 @@ class ProhibitedWordRepository {
     return count != 0;
   }
 
+  boolean existsOther(String normalized, String category, UUID id) {
+    Integer count =
+        jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM prohibited_word WHERE normalized = ? AND category = ? AND id <> ?",
+            Integer.class,
+            normalized,
+            category,
+            id);
+    return count != 0;
+  }
+
   UUID insert(String word, String normalized, String category, String language) {
     return jdbcTemplate.queryForObject(
         "INSERT INTO prohibited_word (id, word, normalized, category, language, active,"
