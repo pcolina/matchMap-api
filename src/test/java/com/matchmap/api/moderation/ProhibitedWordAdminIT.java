@@ -41,6 +41,7 @@ class ProhibitedWordAdminIT {
       "mutation($id: ID!, $word: String!, $category: ProhibitedCategory!, $language: String!,"
           + " $active: Boolean!) { updateProhibitedWord(id: $id, word: $word, category: $category,"
           + " language: $language, active: $active) { id word normalized category language active } }";
+  private static final String DELETE = "mutation($id: ID!) { deleteProhibitedWord(id: $id) }";
   private static final String BLOCKED_USERNAME = "xexamplex";
 
   @Autowired MockMvcTester mockMvc;
@@ -311,6 +312,23 @@ class ProhibitedWordAdminIT {
         admin);
 
     assertThat(usernameModeration.isBlocked(newTextUsername)).isTrue();
+  }
+
+  @Test
+  @DisplayName("Administrator deletes a word")
+  void administratorDeletesAWord() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode deleted = call(DELETE, Map.of("id", id), admin);
+    JsonNode list = call(LIST, Map.of(), admin);
+
+    assertThat(deleted.at("/data/deleteProhibitedWord").asBoolean()).isTrue();
+    assertThat(count()).isZero();
+    assertThat(list.at("/data/prohibitedWords").size()).isZero();
+    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isFalse();
   }
 
   @Test
