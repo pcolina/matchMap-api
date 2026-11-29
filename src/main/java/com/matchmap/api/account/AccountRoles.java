@@ -13,8 +13,14 @@ public class AccountRoles {
   }
 
   public boolean isAdmin(String accountId) {
+    UUID id;
+    try {
+      id = UUID.fromString(accountId);
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
     return accounts
-        .findById(UUID.fromString(accountId))
+        .findById(id)
         .map(account -> account.getRole() == UserRole.ADMIN)
         .orElse(false);
   }
