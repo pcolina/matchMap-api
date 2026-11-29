@@ -46,6 +46,15 @@ class ProhibitedWordAdminService {
 
   @RequiresAdmin
   @Transactional
+  ProhibitedWord update(UUID id, String word, String category, String language, boolean active) {
+    String normalized = normalizer.normalize(word.strip());
+    words.update(id, word, normalized, category, language, active);
+    wordCache.reload();
+    return words.find(id);
+  }
+
+  @RequiresAdmin
+  @Transactional
   ProhibitedWord setActive(UUID id, boolean active) {
     if (!words.exists(id)) {
       throw ModerationException.invalid("id", "Word does not exist");

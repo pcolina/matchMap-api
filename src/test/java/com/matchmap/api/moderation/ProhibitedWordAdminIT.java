@@ -37,6 +37,10 @@ class ProhibitedWordAdminIT {
   private static final String SET_ACTIVE =
       "mutation($id: ID!, $active: Boolean!) { setProhibitedWordActive(id: $id, active: $active)"
           + " { id active } }";
+  private static final String UPDATE =
+      "mutation($id: ID!, $word: String!, $category: ProhibitedCategory!, $language: String!,"
+          + " $active: Boolean!) { updateProhibitedWord(id: $id, word: $word, category: $category,"
+          + " language: $language, active: $active) { id word normalized category language active } }";
   private static final String BLOCKED_USERNAME = "xexamplex";
 
   @Autowired MockMvcTester mockMvc;
@@ -142,6 +146,31 @@ class ProhibitedWordAdminIT {
     assertThat(changed.at("/data/setProhibitedWordActive/active").asBoolean()).isFalse();
     assertThat(count()).isEqualTo(1);
     assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isFalse();
+  }
+
+  @Test
+  @DisplayName("Administrator edits the text of a word")
+  void administratorEditsTheTextOfAWord() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+
+    JsonNode changed =
+        call(
+            UPDATE,
+            Map.of(
+                "id", id,
+                "word", "Sample",
+                "category", "HATE",
+                "language", "en",
+                "active", true),
+            admin);
+
+    assertThat(changed.at("/data/updateProhibitedWord/id").asString()).isEqualTo(id);
+    assertThat(changed.at("/data/updateProhibitedWord/word").asString()).isEqualTo("Sample");
+    assertThat(changed.at("/data/updateProhibitedWord/normalized").asString()).isEqualTo("sample");
+    assertThat(count()).isEqualTo(1);
   }
 
   @Test

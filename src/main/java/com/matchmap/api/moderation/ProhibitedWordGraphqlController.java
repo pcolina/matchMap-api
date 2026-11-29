@@ -28,6 +28,16 @@ class ProhibitedWordGraphqlController {
   }
 
   @MutationMapping
+  ProhibitedWord updateProhibitedWord(
+      @Argument String id,
+      @Argument String word,
+      @Argument String category,
+      @Argument String language,
+      @Argument boolean active) {
+    return admin.update(parseId(id), word, category, language, active);
+  }
+
+  @MutationMapping
   ProhibitedWord setProhibitedWordActive(@Argument String id, @Argument boolean active) {
     return admin.setActive(parseId(id), active);
   }

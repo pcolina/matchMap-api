@@ -45,6 +45,19 @@ class ProhibitedWordRepository {
     return count != 0;
   }
 
+  void update(
+      UUID id, String word, String normalized, String category, String language, boolean active) {
+    jdbcTemplate.update(
+        "UPDATE prohibited_word SET word = ?, normalized = ?, category = ?, language = ?,"
+            + " active = ?, updated_at = now() WHERE id = ?",
+        word,
+        normalized,
+        category,
+        language,
+        active,
+        id);
+  }
+
   void setActive(UUID id, boolean active) {
     jdbcTemplate.update(
         "UPDATE prohibited_word SET active = ?, updated_at = now() WHERE id = ?", active, id);

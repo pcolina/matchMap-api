@@ -8,7 +8,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 
 ## 2. Editing words
 
-- [ ] 2.1 Test: an administrator changes the text of a word, the id is unchanged and the normalized form is recomputed. Covers "Administrator edits the text of a word". Then add the `update` operation with the service and repository method.
+- [x] 2.1 Test: an administrator changes the text of a word, the id is unchanged and the normalized form is recomputed. Covers "Administrator edits the text of a word". Then add the `update` operation with the service and repository method.
 - [ ] 2.2 Test: an administrator sets the active flag of a word to false, the row is kept and a matching username is no longer blocked. Covers "Administrator deactivates a word by editing it". Then add the flag to the update.
 - [ ] 2.3 Test: an administrator sets the active flag of an inactive word to true, and a matching username is blocked again. Covers "Administrator reactivates a word by editing it". Then make the update apply the flag.
 - [ ] 2.4 Test: an edit that makes the normalized form and category equal to another word is rejected with `DUPLICATE_WORD`, the row is unchanged and the message does not contain the word. Covers "Edit that duplicates another word is rejected". Then add `existsOther` excluding the edited id. Test first: a database unique-constraint violation during an update is mapped to `DUPLICATE_WORD` and the row keeps its previous values. Covers "Concurrent edit that duplicates another word is rejected". Then add the transaction and the mapping.
