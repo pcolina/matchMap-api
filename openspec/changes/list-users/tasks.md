@@ -4,7 +4,7 @@ Each task is one commit. Each task writes its failing test first, runs it and sh
 
 ## 1. Contract
 
-- [ ] 1.1 Test first: the schema exposes `users(page, pageSize)` returning `UserPage`, and `UserSummary` has no `passwordHash`, `googleSubject` or profile field. Run it and show it failing. Then add the types and the query to `contracts/graphql/account.graphqls` as in design.md.
+- [x] 1.1 Test first: the schema exposes `users(page, pageSize)` returning `UserPage`, and `UserSummary` has no `passwordHash`, `googleSubject` or profile field. Run it and show it failing. Then add the types and the query to `contracts/graphql/account.graphqls` as in design.md.
 - [ ] 1.2 Commit: `Add the users query to the account contract`.
 
 ## 2. Validation
