@@ -392,26 +392,36 @@ class ProhibitedWordAdminIT {
   @Test
   @DisplayName("Only administrators manage the list")
   void onlyAdministratorsManageTheList() throws Exception {
+    String admin = signedInAccount(true);
     String user = signedInAccount(false);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
 
     JsonNode create =
-        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), user);
+        call(CREATE, Map.of("word", "Other", "category", "VIOLENCE", "language", "en"), user);
     JsonNode list = call(LIST, Map.of(), user);
     JsonNode change =
         call(
             UPDATE,
             Map.of(
-                "id", UUID.randomUUID().toString(),
-                "word", "Example",
+                "id", id,
+                "word", "Changed",
                 "category", "HATE",
-                "language", "en",
+                "language", "fr",
                 "active", false),
             user);
+    JsonNode delete = call(DELETE, Map.of("id", id), user);
 
     assertThat(create.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");
     assertThat(list.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");
     assertThat(change.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");
-    assertThat(count()).isZero();
+    assertThat(delete.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");
+    assertThat(count()).isEqualTo(1);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT word FROM prohibited_word WHERE id = ?", String.class, UUID.fromString(id)))
+        .isEqualTo("Example");
   }
 
   private long count() {

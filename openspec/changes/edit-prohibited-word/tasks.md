@@ -28,7 +28,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 
 ## 5. Access
 
-- [ ] 5.1 Test: an account without the ADMIN role cannot create, list, edit or delete a word, gets `FORBIDDEN`, and nothing changes. Covers "Only administrators manage the list". Then add `@RequiresAdmin` to `update` and `delete`.
+- [x] 5.1 Test: an account without the ADMIN role cannot create, list, edit or delete a word, gets `FORBIDDEN`, and nothing changes. Covers "Only administrators manage the list". Then add `@RequiresAdmin` to `update` and `delete`.
 
 ## 6. Scenarios
 
