@@ -16,22 +16,37 @@ class AccountGraphqlController {
   private final UserAccountRepository accounts;
   private final FirstVisitService firstVisitService;
   private final AccountPageService accountPageService;
+  private final UserAdministrationService userAdministration;
 
   AccountGraphqlController(
       RegistrationService registrationService,
       UserAccountRepository accounts,
       FirstVisitService firstVisitService,
-      AccountPageService accountPageService) {
+      AccountPageService accountPageService,
+      UserAdministrationService userAdministration) {
     this.registrationService = registrationService;
     this.accounts = accounts;
     this.firstVisitService = firstVisitService;
     this.accountPageService = accountPageService;
+    this.userAdministration = userAdministration;
   }
 
   @QueryMapping
   @RequiresUserAdministration
   AccountPage users(@Argument int page, @Argument int pageSize) {
     return accountPageService.list(page, pageSize);
+  }
+
+  @MutationMapping
+  @RequiresUserAdministration
+  CreatedUser createUser(@Argument CreateUserInput input) {
+    return userAdministration.create(input);
+  }
+
+  @MutationMapping
+  @RequiresUserAdministration
+  UserAccount updateUser(@Argument String id, @Argument UpdateUserInput input) {
+    return userAdministration.update(id, input);
   }
 
   @MutationMapping

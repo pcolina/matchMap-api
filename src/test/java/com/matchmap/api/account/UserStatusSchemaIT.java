@@ -86,6 +86,20 @@ class UserStatusSchemaIT {
         .containsExactlyInAnyOrder("email", "role");
   }
 
+  @Test
+  void schemaHasNoDeleteOperation() {
+    var response = graphql(body("{ __type(name: \"Mutation\") { fields { name } } }"));
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.data.__type.fields[*].name")
+        .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+        .noneMatch(
+            name ->
+                name.toString().toLowerCase().contains("user")
+                    && name.toString().toLowerCase().contains("delete"));
+  }
+
   private MvcTestResult graphql(String requestBody) {
     return mockMvc
         .post()

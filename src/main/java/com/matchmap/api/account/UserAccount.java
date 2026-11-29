@@ -86,6 +86,14 @@ public class UserAccount {
     return role;
   }
 
+  void changeRole(UserRole role) {
+    this.role = role;
+  }
+
+  void changeStatus(UserStatus status) {
+    this.status = status;
+  }
+
   public UserStatus getStatus() {
     return status;
   }
