@@ -42,11 +42,6 @@ class ProhibitedWordGraphqlController {
     return admin.delete(parseId(id));
   }
 
-  @MutationMapping
-  ProhibitedWord setProhibitedWordActive(@Argument String id, @Argument boolean active) {
-    return admin.setActive(parseId(id), active);
-  }
-
   private static UUID parseId(String value) {
     try {
       return UUID.fromString(value);

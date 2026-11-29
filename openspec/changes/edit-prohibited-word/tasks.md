@@ -24,7 +24,7 @@ Every task follows TDD: write the failing test first, run it and show it failing
 
 ## 4. Removing deactivation
 
-- [ ] 4.1 Test: the old deactivation tests of `setProhibitedWordActive` are rewritten to call `updateProhibitedWord`, and they fail. Then remove `setProhibitedWordActive` from the controller, the service and the tests.
+- [x] 4.1 Test: the old deactivation tests of `setProhibitedWordActive` are rewritten to call `updateProhibitedWord`, and they fail. Then remove `setProhibitedWordActive` from the controller, the service and the tests.
 
 ## 5. Access
 

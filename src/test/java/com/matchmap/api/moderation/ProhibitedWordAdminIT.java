@@ -34,9 +34,6 @@ class ProhibitedWordAdminIT {
           + " { createProhibitedWord(word: $word, category: $category, language: $language)"
           + " { id word normalized active } }";
   private static final String LIST = "{ prohibitedWords { id word category active } }";
-  private static final String SET_ACTIVE =
-      "mutation($id: ID!, $active: Boolean!) { setProhibitedWordActive(id: $id, active: $active)"
-          + " { id active } }";
   private static final String UPDATE =
       "mutation($id: ID!, $word: String!, $category: ProhibitedCategory!, $language: String!,"
           + " $active: Boolean!) { updateProhibitedWord(id: $id, word: $word, category: $category,"
@@ -127,26 +124,19 @@ class ProhibitedWordAdminIT {
     JsonNode other =
         call(CREATE, Map.of("word", "Other", "category", "VIOLENCE", "language", "en"), admin);
     String otherId = other.at("/data/createProhibitedWord/id").asString();
-    call(SET_ACTIVE, Map.of("id", otherId, "active", false), admin);
+    call(
+        UPDATE,
+        Map.of(
+            "id", otherId,
+            "word", "Other",
+            "category", "VIOLENCE",
+            "language", "en",
+            "active", false),
+        admin);
 
     JsonNode list = call(LIST, Map.of(), admin);
 
     assertThat(list.at("/data/prohibitedWords").size()).isEqualTo(2);
-  }
-
-  @Test
-  @DisplayName("Administrator deactivates a word")
-  void administratorDeactivatesAWord() throws Exception {
-    String admin = signedInAccount(true);
-    JsonNode created =
-        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
-    String id = created.at("/data/createProhibitedWord/id").asString();
-
-    JsonNode changed = call(SET_ACTIVE, Map.of("id", id, "active", false), admin);
-
-    assertThat(changed.at("/data/setProhibitedWordActive/active").asBoolean()).isFalse();
-    assertThat(count()).isEqualTo(1);
-    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isFalse();
   }
 
   @Test
@@ -385,7 +375,15 @@ class ProhibitedWordAdminIT {
     String admin = signedInAccount(true);
 
     JsonNode changed =
-        call(SET_ACTIVE, Map.of("id", UUID.randomUUID().toString(), "active", false), admin);
+        call(
+            UPDATE,
+            Map.of(
+                "id", UUID.randomUUID().toString(),
+                "word", "Example",
+                "category", "HATE",
+                "language", "en",
+                "active", false),
+            admin);
 
     assertThat(changed.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
     assertThat(changed.at("/errors/0/extensions/field").asString()).isEqualTo("id");
@@ -400,7 +398,15 @@ class ProhibitedWordAdminIT {
         call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), user);
     JsonNode list = call(LIST, Map.of(), user);
     JsonNode change =
-        call(SET_ACTIVE, Map.of("id", UUID.randomUUID().toString(), "active", false), user);
+        call(
+            UPDATE,
+            Map.of(
+                "id", UUID.randomUUID().toString(),
+                "word", "Example",
+                "category", "HATE",
+                "language", "en",
+                "active", false),
+            user);
 
     assertThat(create.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");
     assertThat(list.at("/errors/0/extensions/classification").asString()).isEqualTo("FORBIDDEN");

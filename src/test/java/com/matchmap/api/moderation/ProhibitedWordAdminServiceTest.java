@@ -24,6 +24,7 @@ class ProhibitedWordAdminServiceTest {
     var words = mock(ProhibitedWordRepository.class);
     var cache = mock(WordCache.class);
     var id = UUID.randomUUID();
+    when(words.exists(id)).thenReturn(true);
     when(words.existsOther(anyString(), anyString(), any())).thenReturn(false);
     doThrow(new DuplicateKeyException("uk_prohibited_word_normalized_category"))
         .when(words)

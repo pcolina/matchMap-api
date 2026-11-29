@@ -73,11 +73,6 @@ class ProhibitedWordRepository {
     jdbcTemplate.update("DELETE FROM prohibited_word WHERE id = ?", id);
   }
 
-  void setActive(UUID id, boolean active) {
-    jdbcTemplate.update(
-        "UPDATE prohibited_word SET active = ?, updated_at = now() WHERE id = ?", active, id);
-  }
-
   ProhibitedWord find(UUID id) {
     return jdbcTemplate.queryForObject(
         "SELECT " + COLUMNS + " FROM prohibited_word WHERE id = ?", (rs, rowNum) -> row(rs), id);

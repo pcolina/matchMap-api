@@ -66,17 +66,6 @@ class ProhibitedWordAdminService {
     return true;
   }
 
-  @RequiresAdmin
-  @Transactional
-  ProhibitedWord setActive(UUID id, boolean active) {
-    if (!words.exists(id)) {
-      throw ModerationException.invalid("id", "Word does not exist");
-    }
-    words.setActive(id, active);
-    wordCache.reload();
-    return words.find(id);
-  }
-
   private String validatedNormalized(String word, String language) {
     if (word == null || word.isBlank() || word.strip().length() > 100) {
       throw ModerationException.invalid("word", "Word must be 1 to 100 characters");
