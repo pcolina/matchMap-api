@@ -53,6 +53,10 @@ public class UserAccount {
   @Column(name = "role", nullable = false, length = 10)
   private UserRole role;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "status", nullable = false, length = 10)
+  private UserStatus status;
+
   protected UserAccount() {}
 
   UserAccount(UUID id, String email, String username, String passwordHash, Instant createdAt) {
@@ -75,10 +79,15 @@ public class UserAccount {
     this.firstVisit = true;
     this.subscription = SubscriptionPlan.FREE;
     this.role = UserRole.USER;
+    this.status = UserStatus.ACTIVE;
   }
 
   public UserRole getRole() {
     return role;
+  }
+
+  public UserStatus getStatus() {
+    return status;
   }
 
   public UUID getId() {
