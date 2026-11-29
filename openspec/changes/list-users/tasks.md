@@ -9,13 +9,13 @@ Each task is one commit. Each task writes its failing test first, runs it and sh
 
 ## 2. Validation
 
-- [ ] 2.1 Test first, unit `AccountPageServiceTest.pageBelowOneIsRejected`: `page` 0 fails with `VALIDATION_FAILED` and field `page`, and the repository is not called. Covers "Page below 1 is rejected". Run it and show it failing. Then add the check to the service.
-- [ ] 2.2 Test first, unit `AccountPageServiceTest.pageSizeOutOfRangeIsRejected`: `pageSize` 0 and 101 each fail with `VALIDATION_FAILED` and field `pageSize`, and the repository is not called. Covers "Page size above 100 is rejected" and "Page size below 1 is rejected". Run it and show it failing. Then add the check.
+- [x] 2.1 Test first, unit `AccountPageServiceTest.pageBelowOneIsRejected`: `page` 0 fails with `VALIDATION_FAILED` and field `page`, and the repository is not called. Covers "Page below 1 is rejected". Run it and show it failing. Then add the check to the service.
+- [x] 2.2 Test first, unit `AccountPageServiceTest.pageSizeOutOfRangeIsRejected`: `pageSize` 0 and 101 each fail with `VALIDATION_FAILED` and field `pageSize`, and the repository is not called. Covers "Page size above 100 is rejected" and "Page size below 1 is rejected". Run it and show it failing. Then add the check.
 - [ ] 2.3 Commit: `Validate the page and page size of the user list`.
 
 ## 3. Paging and order
 
-- [ ] 3.1 Test first, unit `AccountPageServiceTest.pageIsBuiltFromRepositoryPage`: the service maps repository page `n` to `page` `n + 1`, with `totalItems`, `totalPages` and items in the given order. Run it and show it failing. Then add `AccountPageService.list(page, pageSize)` with `@RequiresAdmin`.
+- [x] 3.1 Test first, unit `AccountPageServiceTest.pageIsBuiltFromRepositoryPage`: the service maps repository page `n` to `page` `n + 1`, with `totalItems`, `totalPages` and items in the given order. Run it and show it failing. Then add `AccountPageService.list(page, pageSize)` with `@RequiresAdmin`.
 - [ ] 3.2 Test first, integration `UserListIT.administratorListsTheFirstPageWithTheDefaults`: 25 accounts, query without arguments, 20 items, `totalItems` 25, `totalPages` 2. Covers "Administrator lists the first page with the defaults". Run it and show it failing. Then add the `users` query mapping in `AccountGraphqlController`.
 - [ ] 3.3 Test first, integration `UserListIT.administratorRequestsAPageOfAGivenSize`: 5 accounts, `page` 2 and `pageSize` 2 return the third and fourth accounts, `totalPages` 3. Covers "Administrator requests a page of a given size". Run it and show it failing.
 - [ ] 3.4 Test first, integration `UserListIT.pagePastTheLastOneIsEmpty`: `page` 9 with 5 accounts returns empty `items` and `totalItems` 5. Covers "Page past the last one is empty". Run it and show it failing.
