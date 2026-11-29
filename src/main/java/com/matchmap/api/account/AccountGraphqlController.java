@@ -15,14 +15,22 @@ class AccountGraphqlController {
   private final RegistrationService registrationService;
   private final UserAccountRepository accounts;
   private final FirstVisitService firstVisitService;
+  private final AccountPageService accountPageService;
 
   AccountGraphqlController(
       RegistrationService registrationService,
       UserAccountRepository accounts,
-      FirstVisitService firstVisitService) {
+      FirstVisitService firstVisitService,
+      AccountPageService accountPageService) {
     this.registrationService = registrationService;
     this.accounts = accounts;
     this.firstVisitService = firstVisitService;
+    this.accountPageService = accountPageService;
+  }
+
+  @QueryMapping
+  AccountPage users(@Argument int page, @Argument int pageSize) {
+    return accountPageService.list(page, pageSize);
   }
 
   @MutationMapping

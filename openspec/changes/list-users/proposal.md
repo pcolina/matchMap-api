@@ -36,3 +36,4 @@ None.
 - `admin-role`: defines the `ADMIN` role and the `@RequiresAdmin` rule.
 - `authentication`: defines `UNAUTHORIZED` for calls without a token.
 - `user-accounts`: defines the account fields that are listed.
+- `fix-anonymous-admin-check`: its code is included in this branch (commits `e471ade` and `2ef1a2f`), because the anonymous case of `users` depends on it. The fix change is archived on its own branch and its pull request is not merged yet.

@@ -16,17 +16,17 @@ Each task is one commit. Each task writes its failing test first, runs it and sh
 ## 3. Paging and order
 
 - [x] 3.1 Test first, unit `AccountPageServiceTest.pageIsBuiltFromRepositoryPage`: the service maps repository page `n` to `page` `n + 1`, with `totalItems`, `totalPages` and items in the given order. Run it and show it failing. Then add `AccountPageService.list(page, pageSize)` with `@RequiresAdmin`.
-- [ ] 3.2 Test first, integration `UserListIT.administratorListsTheFirstPageWithTheDefaults`: 25 accounts, query without arguments, 20 items, `totalItems` 25, `totalPages` 2. Covers "Administrator lists the first page with the defaults". Run it and show it failing. Then add the `users` query mapping in `AccountGraphqlController`.
-- [ ] 3.3 Test first, integration `UserListIT.administratorRequestsAPageOfAGivenSize`: 5 accounts, `page` 2 and `pageSize` 2 return the third and fourth accounts, `totalPages` 3. Covers "Administrator requests a page of a given size". Run it and show it failing.
-- [ ] 3.4 Test first, integration `UserListIT.pagePastTheLastOneIsEmpty`: `page` 9 with 5 accounts returns empty `items` and `totalItems` 5. Covers "Page past the last one is empty". Run it and show it failing.
-- [ ] 3.5 Test first, integration `UserListIT.pagesDoNotRepeatOrSkipAccounts`: reading every page in order with a fixed `pageSize` returns each account exactly once. Covers "Pages do not repeat or skip accounts". Run it and show it failing.
+- [x] 3.2 Test first, integration `UserListIT.administratorListsTheFirstPageWithTheDefaults`: 25 accounts, query without arguments, 20 items, `totalItems` 25, `totalPages` 2. Covers "Administrator lists the first page with the defaults". Run it and show it failing. Then add the `users` query mapping in `AccountGraphqlController`.
+- [x] 3.3 Test first, integration `UserListIT.administratorRequestsAPageOfAGivenSize`: 5 accounts, `page` 2 and `pageSize` 2 return the third and fourth accounts, `totalPages` 3. Covers "Administrator requests a page of a given size". Run it and show it failing.
+- [x] 3.4 Test first, integration `UserListIT.pagePastTheLastOneIsEmpty`: `page` 9 with 5 accounts returns empty `items` and `totalItems` 5. Covers "Page past the last one is empty". Run it and show it failing.
+- [x] 3.5 Test first, integration `UserListIT.pagesDoNotRepeatOrSkipAccounts`: reading every page in order with a fixed `pageSize` returns each account exactly once. Covers "Pages do not repeat or skip accounts". Run it and show it failing.
 - [ ] 3.6 Commit: `Page through the registered accounts in a stable order`.
 
 ## 4. Fields and access
 
-- [ ] 4.1 Test first, integration `UserListIT.listedAccountHasNoSecretOrProfileFields`: asking an item for `passwordHash`, `firstName` or `googleSubject` fails with `extensions.classification` `ValidationError`. Covers "Listed account has no secret or profile fields". Run it and show it failing.
-- [ ] 4.2 Test first, integration `UserListIT.anonymousClientListsTheAccounts`: anonymous `users` returns `UNAUTHORIZED` and no data. Covers "Anonymous client lists the accounts". Run it and show it failing, or show that it already passes and why.
-- [ ] 4.3 Test first, integration `UserListIT.signedInNonAdministratorListsTheAccounts`: a `USER` account gets `FORBIDDEN` and no data. Covers "Signed-in non-administrator lists the accounts". Run it and show the result.
+- [x] 4.1 Test first, integration `UserListIT.listedAccountHasNoSecretOrProfileFields`: asking an item for `passwordHash`, `firstName` or `googleSubject` fails with `extensions.classification` `ValidationError`. Covers "Listed account has no secret or profile fields". Run it and show it failing.
+- [x] 4.2 Test first, integration `UserListIT.anonymousClientListsTheAccounts`: anonymous `users` returns `UNAUTHORIZED` and no data. Covers "Anonymous client lists the accounts". Run it and show it failing, or show that it already passes and why.
+- [x] 4.3 Test first, integration `UserListIT.signedInNonAdministratorListsTheAccounts`: a `USER` account gets `FORBIDDEN` and no data. Covers "Signed-in non-administrator lists the accounts". Run it and show the result.
 - [ ] 4.4 Commit: `Expose the user list to administrators only`.
 
 ## 5. Verification
