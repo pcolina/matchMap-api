@@ -296,6 +296,24 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Edited word applies at once")
+  void editedWordAppliesAtOnce() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+    String newTextUsername = "xsamplex";
+
+    assertThat(usernameModeration.isBlocked(newTextUsername)).isFalse();
+    call(
+        UPDATE,
+        Map.of("id", id, "word", "Sample", "category", "HATE", "language", "en", "active", true),
+        admin);
+
+    assertThat(usernameModeration.isBlocked(newTextUsername)).isTrue();
+  }
+
+  @Test
   @DisplayName("Edit of an unknown word id is rejected")
   void editOfAnUnknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);
