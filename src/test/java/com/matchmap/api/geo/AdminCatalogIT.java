@@ -224,7 +224,9 @@ class AdminCatalogIT {
 
     List<String> names = new ArrayList<>();
     schema.at("/data/__type/fields").forEach(field -> names.add(field.at("/name").asString()));
-    assertThat(names).noneMatch(name -> name.toLowerCase().contains("delete"));
+    assertThat(names)
+        .filteredOn(name -> name.toLowerCase().contains("delete"))
+        .containsOnly("deleteProhibitedWord");
     assertThat(names).doesNotContain("removeCountry", "removeCity", "removeCityCatalog");
   }
 

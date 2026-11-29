@@ -39,7 +39,9 @@ class ProhibitedWordSchemaIT {
     List<String> categories = names(category.at("/data/__type/enumValues"));
 
     assertThat(queries).contains("prohibitedWords");
-    assertThat(mutations).contains("createProhibitedWord", "setProhibitedWordActive");
+    assertThat(mutations)
+        .contains("createProhibitedWord", "updateProhibitedWord", "deleteProhibitedWord")
+        .doesNotContain("setProhibitedWordActive");
     assertThat(fields).contains("id", "word", "normalized", "category", "language", "active");
     assertThat(categories)
         .containsExactlyInAnyOrder(
