@@ -332,6 +332,20 @@ class ProhibitedWordAdminIT {
   }
 
   @Test
+  @DisplayName("Deleted word applies at once")
+  void deletedWordAppliesAtOnce() throws Exception {
+    String admin = signedInAccount(true);
+    JsonNode created =
+        call(CREATE, Map.of("word", "Example", "category", "HATE", "language", "en"), admin);
+    String id = created.at("/data/createProhibitedWord/id").asString();
+    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isTrue();
+
+    call(DELETE, Map.of("id", id), admin);
+
+    assertThat(usernameModeration.isBlocked(BLOCKED_USERNAME)).isFalse();
+  }
+
+  @Test
   @DisplayName("Delete of an unknown word id is rejected")
   void deleteOfAnUnknownWordIdIsRejected() throws Exception {
     String admin = signedInAccount(true);
