@@ -44,4 +44,4 @@ Decisions taken in this proposal (to be reviewed):
 
 - `manage-user-status-and-role`, which is open in PR #65 and not merged yet. This change is built on its branch.
 
-[NEEDS CLARIFICATION: "rol no permitido" is not defined. Which role assignment must be rejected, and by which rule? With only `ADMIN` and `USER` today, GraphQL already rejects unknown roles. Until this is answered, no `ROLE_NOT_ALLOWED` code is specified.]
+Out of scope: a `ROLE_NOT_ALLOWED` error. The rule that decides which role assignment is rejected is not defined yet, so it will be decided in a separate change.
