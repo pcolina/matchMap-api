@@ -94,3 +94,12 @@ extend type Mutation {
   createUser(input: CreateUserInput!): CreatedUser!
   updateUser(id: ID!, input: UpdateUserInput!): UserSummary!
 }
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+extend type Mutation {
+  changePassword(input: ChangePasswordInput!): User!
+}

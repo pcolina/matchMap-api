@@ -1,6 +1,7 @@
 package com.matchmap.api.auth;
 
 import com.matchmap.api.account.AccountDeactivated;
+import com.matchmap.api.account.PasswordChanged;
 import com.matchmap.api.account.UserAccount;
 import com.matchmap.api.account.UserStatus;
 import java.security.MessageDigest;
@@ -31,6 +32,13 @@ class RefreshTokenService {
   @EventListener
   @Transactional
   void revokeAccountTokens(AccountDeactivated event) {
+    var now = Instant.now();
+    refreshTokens.findByAccountId(event.accountId()).forEach(token -> token.revoke(now));
+  }
+
+  @EventListener
+  @Transactional
+  void revokeAllOnPasswordChange(PasswordChanged event) {
     var now = Instant.now();
     refreshTokens.findByAccountId(event.accountId()).forEach(token -> token.revoke(now));
   }

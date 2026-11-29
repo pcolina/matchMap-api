@@ -1,6 +1,5 @@
 package com.matchmap.api.account;
 
-import com.matchmap.api.moderation.UsernameModeration;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import jakarta.validation.constraints.Email;
@@ -26,20 +25,17 @@ class RegistrationService {
   private final UserAccountRepository accounts;
   private final PasswordEncoder passwordEncoder;
   private final Validator validator;
-  private final UsernameGenerator usernames;
-  private final UsernameModeration moderation;
+  private final UsernameAssigner usernames;
 
   RegistrationService(
       UserAccountRepository accounts,
       PasswordEncoder passwordEncoder,
       Validator validator,
-      UsernameGenerator usernames,
-      UsernameModeration moderation) {
+      UsernameAssigner usernames) {
     this.accounts = accounts;
     this.passwordEncoder = passwordEncoder;
     this.validator = validator;
     this.usernames = usernames;
-    this.moderation = moderation;
   }
 
   @Transactional
@@ -49,7 +45,7 @@ class RegistrationService {
     if (accounts.existsByEmail(registration.email())) {
       throw AccountException.emailTaken();
     }
-    var username = assignUsername(registration.email());
+    var username = usernames.assign(registration.email());
     var account =
         new UserAccount(
             UUID.randomUUID(),
@@ -67,15 +63,6 @@ class RegistrationService {
     }
   }
 
-  private String assignUsername(String email) {
-    if (!moderation.isBlocked(usernames.baseFor(email))) {
-      return usernames.generate(email, accounts::existsByUsername);
-    }
-    return usernames
-        .fallbackUsername(accounts::existsByUsername)
-        .orElseThrow(() -> new IllegalStateException("No free fallback username"));
-  }
-
   private void validate(Registration registration) {
     validator.validate(registration).stream()
         .map(ConstraintViolation::getPropertyPath)
@@ -91,12 +78,7 @@ class RegistrationService {
 
   record Registration(
       @NotBlank @Email @Size(max = 254) String email,
-      @NotNull
-          @Size(min = 6, max = 20)
-          @Pattern(
-              regexp =
-                  "(?U)(?=.*[a-z])(?=.*[A-Z])(?=.*[!\\\"#$%&'()*+,\\-./:;<=>?@\\[\\\\\\]^_`{|}~])\\S*")
-          String password) {
+      @NotNull @Size(min = 6, max = 20) @Pattern(regexp = PasswordPolicy.REGEX) String password) {
 
     static Registration from(RegisterInput input) {
       return new Registration(normalizeEmail(input.email()), input.password());

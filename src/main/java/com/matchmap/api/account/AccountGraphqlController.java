@@ -17,18 +17,21 @@ class AccountGraphqlController {
   private final FirstVisitService firstVisitService;
   private final AccountPageService accountPageService;
   private final UserAdministrationService userAdministration;
+  private final PasswordChangeService passwordChange;
 
   AccountGraphqlController(
       RegistrationService registrationService,
       UserAccountRepository accounts,
       FirstVisitService firstVisitService,
       AccountPageService accountPageService,
-      UserAdministrationService userAdministration) {
+      UserAdministrationService userAdministration,
+      PasswordChangeService passwordChange) {
     this.registrationService = registrationService;
     this.accounts = accounts;
     this.firstVisitService = firstVisitService;
     this.accountPageService = accountPageService;
     this.userAdministration = userAdministration;
+    this.passwordChange = passwordChange;
   }
 
   @QueryMapping
@@ -45,8 +48,15 @@ class AccountGraphqlController {
 
   @MutationMapping
   @RequiresUserAdministration
-  UserAccount updateUser(@Argument String id, @Argument UpdateUserInput input) {
-    return userAdministration.update(id, input);
+  UserAccount updateUser(
+      @Argument String id, @Argument UpdateUserInput input, Principal principal) {
+    return userAdministration.update(id, input, UUID.fromString(principal.getName()));
+  }
+
+  @MutationMapping
+  @PreAuthorize("@accessRules.signedIn(authentication)")
+  UserAccount changePassword(@Argument ChangePasswordInput input, Principal principal) {
+    return passwordChange.change(UUID.fromString(principal.getName()), input);
   }
 
   @MutationMapping
