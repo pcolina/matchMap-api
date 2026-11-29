@@ -1,6 +1,6 @@
 package com.matchmap.api.moderation;
 
-import com.matchmap.api.account.RequiresAdmin;
+import com.matchmap.api.account.RequiresAdministration;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.dao.DuplicateKeyException;
@@ -19,7 +19,7 @@ class ProhibitedWordAdminService {
     this.wordCache = wordCache;
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   ProhibitedWord create(String word, String category, String language) {
     String normalized = validatedNormalized(word, language);
@@ -31,12 +31,12 @@ class ProhibitedWordAdminService {
     return words.find(id);
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   List<ProhibitedWord> list() {
     return words.findAll();
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   ProhibitedWord update(UUID id, String word, String category, String language, boolean active) {
     if (!words.exists(id)) {
@@ -55,7 +55,7 @@ class ProhibitedWordAdminService {
     return words.find(id);
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   boolean delete(UUID id) {
     if (!words.exists(id)) {

@@ -5,6 +5,7 @@
 Lets administrators add, list and deactivate the prohibited words used by the username check, through the API and for the ADMIN role only.
 
 ## Requirements
+
 ### Requirement: Administrators create prohibited words
 
 An administrator SHALL be able to create a prohibited word with a category and a language. The stored word SHALL keep the text as given. Its normalized form SHALL be computed by the same normalizer the username check uses. A new word SHALL be active.
@@ -122,8 +123,8 @@ After each edit or delete the word lists SHALL be reloaded, so the change applie
 
 ### Requirement: Only administrators manage the list
 
-Every operation of this capability SHALL require the ADMIN role. A request from another account SHALL be rejected with `extensions.classification` `FORBIDDEN` and SHALL change nothing.
+Every operation of this capability SHALL require an account whose role is not `USER`. A request from an account with role `USER` SHALL be rejected with `extensions.classification` `FORBIDDEN` and SHALL change nothing.
 
 #### Scenario: Only administrators manage the list
-- **WHEN** an account without the ADMIN role creates, lists, edits or deletes a word
+- **WHEN** an account with role `USER` creates, lists, edits or deletes a word
 - **THEN** the request is rejected with `extensions.classification` `FORBIDDEN`

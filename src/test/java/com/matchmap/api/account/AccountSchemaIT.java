@@ -68,7 +68,8 @@ class AccountSchemaIT {
             "nationality",
             "birth_country",
             "subscription",
-            "role");
+            "role",
+            "status");
     assertThat(columnsOf("refresh_token"))
         .containsExactlyInAnyOrder(
             "id",

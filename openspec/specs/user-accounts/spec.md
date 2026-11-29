@@ -198,7 +198,6 @@ Every account SHALL have a boolean flag `first_visit`, stored in `user_account`,
 - **WHEN** a client sends `{ me { isFirstVisit } }` after signing in, and then sends any mutation with `isFirstVisit` as an argument
 - **THEN** the mutation fails with a GraphQL validation error, because no mutation accepts the flag
 
-
 ### Requirement: Complete first visit
 
 The GraphQL mutation `completeFirstVisit: User!` SHALL set `first_visit` to `false` for the account of the user identified by the access token, and SHALL return that account with `id`, `email`, `username`, `createdAt` and `isFirstVisit`. It SHALL take no arguments. Without an access token it SHALL fail with an error whose `extensions.classification` is `UNAUTHORIZED` and SHALL change nothing. Calling it when the flag is already `false` SHALL change nothing and SHALL NOT return an error.
@@ -289,3 +288,9 @@ No field of the `User` type SHALL return the password or its hash. A client that
 - **WHEN** the contract `contracts/graphql/account.graphqls` is parsed
 - **THEN** the `User` type has no field whose name contains `password`
 
+### Requirement: Registered accounts start ACTIVE
+An account created by the public `register` mutation SHALL have status `ACTIVE`. Registration SHALL NOT change any other rule of the `user-accounts` capability.
+
+#### Scenario: Registered account is active
+- **WHEN** a client registers with a valid email and password
+- **THEN** the new account has status `ACTIVE`

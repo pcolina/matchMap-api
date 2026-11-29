@@ -39,7 +39,7 @@ class UserListSchemaIT {
         .bodyJson()
         .extractingPath("$.data.__type.fields[*].name")
         .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
-        .containsExactlyInAnyOrder("id", "email", "username", "role", "createdAt")
+        .containsExactlyInAnyOrder("id", "email", "username", "role", "status", "createdAt")
         .doesNotContain("passwordHash", "googleSubject", "firstName", "lastName");
   }
 

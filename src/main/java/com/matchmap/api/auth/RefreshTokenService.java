@@ -1,6 +1,8 @@
 package com.matchmap.api.auth;
 
+import com.matchmap.api.account.AccountDeactivated;
 import com.matchmap.api.account.UserAccount;
+import com.matchmap.api.account.UserStatus;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -9,6 +11,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.UUID;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +26,13 @@ class RefreshTokenService {
   RefreshTokenService(RefreshTokenRepository refreshTokens, AuthProperties properties) {
     this.refreshTokens = refreshTokens;
     this.ttl = properties.refreshTokenTtl();
+  }
+
+  @EventListener
+  @Transactional
+  void revokeAccountTokens(AccountDeactivated event) {
+    var now = Instant.now();
+    refreshTokens.findByAccountId(event.accountId()).forEach(token -> token.revoke(now));
   }
 
   @Transactional
@@ -48,6 +58,9 @@ class RefreshTokenService {
       throw AuthException.invalidRefreshToken();
     }
     if (!current.getExpiresAt().isAfter(now)) {
+      throw AuthException.invalidRefreshToken();
+    }
+    if (current.getAccount().getStatus() == UserStatus.INACTIVE) {
       throw AuthException.invalidRefreshToken();
     }
     current.markUsed(now);

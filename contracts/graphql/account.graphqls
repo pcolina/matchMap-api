@@ -52,6 +52,7 @@ type UserSummary {
   email: String!
   username: String!
   role: UserRole!
+  status: UserStatus!
   createdAt: String!
 }
 
@@ -66,4 +67,30 @@ type UserPage {
 extend type Query {
   me: User!
   users(page: Int = 1, pageSize: Int = 20): UserPage!
+}
+
+enum UserStatus {
+  NEW
+  ACTIVE
+  INACTIVE
+}
+
+input CreateUserInput {
+  email: String!
+  role: UserRole!
+}
+
+input UpdateUserInput {
+  role: UserRole
+  status: UserStatus
+}
+
+type CreatedUser {
+  user: UserSummary!
+  temporaryPassword: String!
+}
+
+extend type Mutation {
+  createUser(input: CreateUserInput!): CreatedUser!
+  updateUser(id: ID!, input: UpdateUserInput!): UserSummary!
 }

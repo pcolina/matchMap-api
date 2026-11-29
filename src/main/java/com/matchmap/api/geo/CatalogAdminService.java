@@ -1,6 +1,6 @@
 package com.matchmap.api.geo;
 
-import com.matchmap.api.account.RequiresAdmin;
+import com.matchmap.api.account.RequiresAdministration;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
@@ -23,7 +23,7 @@ class CatalogAdminService {
     this.countries = countries;
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   Country createCountry(String code, String name) {
     if (code == null || !CODE.matcher(code).matches()) {
@@ -47,7 +47,7 @@ class CatalogAdminService {
     return countries.findById(id);
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   City createCity(UUID countryId, String cityKey, String name, Double latitude, Double longitude) {
     List<Boolean> countryRows =
@@ -97,7 +97,7 @@ class CatalogAdminService {
     return new City(id, name, lat, lon, countryCode(countryId));
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   City retireCity(UUID cityId) {
     Integer found =
@@ -120,7 +120,7 @@ class CatalogAdminService {
         cityId);
   }
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   Country mergeCountry(UUID countryId, UUID successorId) {
     if (countryId.equals(successorId)) {

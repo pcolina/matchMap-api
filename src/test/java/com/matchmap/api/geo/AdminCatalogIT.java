@@ -247,7 +247,7 @@ class AdminCatalogIT {
         mockMvc
             .post()
             .uri("/api/auth/login")
-            .header("X-Client", "mobile")
+            .header("X-Client", "web")
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)
             .content(JSON.writeValueAsString(Map.of("email", email, "password", PASSWORD)))

@@ -1,5 +1,6 @@
 package com.matchmap.api.geo;
 
+import com.matchmap.api.account.RequiresAdministration;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -34,11 +35,13 @@ class GeoGraphqlController {
   }
 
   @MutationMapping
+  @RequiresAdministration
   Country createCountry(@Argument String code, @Argument String name) {
     return admin.createCountry(code, name);
   }
 
   @MutationMapping
+  @RequiresAdministration
   City createCity(
       @Argument String countryId,
       @Argument String cityKey,
@@ -49,11 +52,13 @@ class GeoGraphqlController {
   }
 
   @MutationMapping
+  @RequiresAdministration
   City retireCity(@Argument String cityId) {
     return admin.retireCity(parseId(cityId, "cityId"));
   }
 
   @MutationMapping
+  @RequiresAdministration
   Country mergeCountry(@Argument String countryId, @Argument String successorId) {
     return admin.mergeCountry(parseId(countryId, "countryId"), parseId(successorId, "successorId"));
   }
@@ -77,19 +82,19 @@ class GeoGraphqlController {
   }
 
   @QueryMapping
-  @PreAuthorize("isAuthenticated()")
+  @PreAuthorize("@accessRules.user(authentication)")
   List<CityPin> cityPins(Principal principal) {
     return pins.pinsOf(userId(principal));
   }
 
   @MutationMapping
-  @PreAuthorize("isAuthenticated()")
+  @PreAuthorize("@accessRules.user(authentication)")
   CityPin setCityPin(Principal principal, @Argument String cityId, @Argument PinStatus status) {
     return pins.setPin(userId(principal), cityId(cityId), status);
   }
 
   @MutationMapping
-  @PreAuthorize("isAuthenticated()")
+  @PreAuthorize("@accessRules.user(authentication)")
   boolean removeCityPin(Principal principal, @Argument String cityId) {
     return pins.removePin(userId(principal), cityId(cityId));
   }
@@ -107,6 +112,7 @@ class GeoGraphqlController {
   }
 
   @QueryMapping
+  @PreAuthorize("permitAll()")
   List<Country> countries() {
     return countries.findAll();
   }
@@ -122,6 +128,7 @@ class GeoGraphqlController {
   }
 
   @MutationMapping
+  @RequiresAdministration
   CatalogImportResult importCatalog(@Argument CatalogImportInput input) {
     return catalogImport.importCatalog(input);
   }

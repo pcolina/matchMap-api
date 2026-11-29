@@ -175,7 +175,7 @@ class UserListIT {
         mockMvc
             .post()
             .uri("/api/auth/login")
-            .header("X-Client", "mobile")
+            .header("X-Client", admin ? "web" : "mobile")
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)
             .content(JSON.writeValueAsString(Map.of("email", email, "password", PASSWORD)))

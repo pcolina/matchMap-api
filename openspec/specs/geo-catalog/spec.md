@@ -5,6 +5,7 @@
 Holds the countries and cities that users can pin, as a copy owned by MatchMap. Each city belongs to exactly one country, and every country and city has a stable identifier that pins can reference.
 
 ## Requirements
+
 ### Requirement: Country and city catalog is stored in the database
 
 The system SHALL store countries and cities in the database. Each country SHALL have an identifier, an ISO 3166-1 alpha-2 code that is unique, and a name in the source language. Each city SHALL have an identifier, a name in the source language, exactly one country it belongs to, and a latitude and a longitude in decimal degrees (WGS 84).
@@ -92,10 +93,10 @@ Country names SHALL be returned in the language requested through the `Accept-La
 
 ### Requirement: Only administrators change the catalog
 
-Countries and cities SHALL be created, retired and merged only through the API, by a user with the `ADMIN` role. No user without that role SHALL change the catalog.
+Countries and cities SHALL be created, retired and merged only through the API, by an account whose role is not `USER`. No account with role `USER` SHALL change the catalog.
 
 #### Scenario: Non-admin cannot change the catalog
-- **WHEN** a signed-in user without the `ADMIN` role sends a mutation that creates, retires or merges a country or a city
+- **WHEN** a signed-in account with role `USER` sends a mutation that creates, retires or merges a country or a city
 - **THEN** the API rejects the operation and changes nothing
 
 ### Requirement: Cities are retired, not deleted

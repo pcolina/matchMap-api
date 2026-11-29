@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.matchmap.api.account.GoogleAccountService;
 import com.matchmap.api.account.UserAccount;
 import com.matchmap.api.account.UserAccountRepository;
+import com.matchmap.api.account.UserRole;
+import com.matchmap.api.account.UserStatus;
 import com.nimbusds.jose.KeySourceException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -86,6 +88,7 @@ class AuthController {
         googleAccounts
             .resolve(identity.subject(), identity.email(), identity.name())
             .orElseThrow(AuthException::invalidGoogleToken);
+    ensureMaySignIn(account, clientType);
     return signedInResponse(account, clientType, httpResponse);
   }
 
@@ -110,6 +113,7 @@ class AuthController {
       loginThrottle.recordFailure(throttleKey, now);
       throw AuthException.invalidCredentials();
     }
+    ensureMaySignIn(found.get(), clientType);
     loginThrottle.reset(throttleKey);
     return signedInResponse(found.get(), clientType, httpResponse);
   }
@@ -125,6 +129,7 @@ class AuthController {
         throw AuthException.invalidRefreshToken();
       }
       var rotation = refreshTokens.rotate(presentedCookie);
+      ensureMaySignIn(rotation.account(), ClientType.WEB);
       httpResponse.addHeader(
           HttpHeaders.SET_COOKIE,
           refreshCookie(rotation.refreshToken(), authProperties.refreshTokenTtl()).toString());
@@ -134,6 +139,7 @@ class AuthController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
     var rotation = refreshTokens.rotate(request.refreshToken());
+    ensureMaySignIn(rotation.account(), ClientType.MOBILE);
     return tokenResponse(rotation.account(), rotation.refreshToken());
   }
 
@@ -163,6 +169,13 @@ class AuthController {
         accessTokens.issue(account.getId()),
         accessTokens.ttl().getSeconds(),
         refreshToken);
+  }
+
+  private static void ensureMaySignIn(UserAccount account, ClientType clientType) {
+    if (account.getStatus() == UserStatus.INACTIVE
+        || (account.getRole() != UserRole.USER && clientType != ClientType.WEB)) {
+      throw AuthException.invalidCredentials();
+    }
   }
 
   private TokenResponse signedInResponse(

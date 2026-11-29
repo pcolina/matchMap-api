@@ -13,6 +13,10 @@ class AccountException extends RuntimeException {
     this.field = field;
   }
 
+  static AccountException notFound() {
+    return new AccountException("NOT_FOUND", null, "Account not found");
+  }
+
   static AccountException emailTaken() {
     return new AccountException("EMAIL_TAKEN", null, "Email is already in use");
   }
