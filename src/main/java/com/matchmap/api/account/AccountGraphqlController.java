@@ -29,23 +29,25 @@ class AccountGraphqlController {
   }
 
   @QueryMapping
+  @RequiresUserAdministration
   AccountPage users(@Argument int page, @Argument int pageSize) {
     return accountPageService.list(page, pageSize);
   }
 
   @MutationMapping
+  @PreAuthorize("permitAll()")
   UserAccount register(@Argument RegisterInput input) {
     return registrationService.register(input);
   }
 
   @QueryMapping
-  @PreAuthorize("isAuthenticated()")
+  @PreAuthorize("@accessRules.signedIn(authentication)")
   public UserAccount me(Principal principal) {
     return accounts.findById(UUID.fromString(principal.getName())).orElseThrow();
   }
 
   @MutationMapping
-  @PreAuthorize("isAuthenticated()")
+  @PreAuthorize("@accessRules.user(authentication)")
   UserAccount completeFirstVisit(Principal principal) {
     return firstVisitService.complete(UUID.fromString(principal.getName()));
   }

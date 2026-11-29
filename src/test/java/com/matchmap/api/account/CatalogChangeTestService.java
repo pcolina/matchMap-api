@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 @Service
 class CatalogChangeTestService {
 
-  @RequiresAdmin
+  @RequiresAdministration
   String change() {
     return "ok";
   }

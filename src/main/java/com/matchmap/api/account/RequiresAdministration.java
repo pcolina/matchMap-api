@@ -10,5 +10,5 @@ import org.springframework.security.access.prepost.PreAuthorize;
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE})
-@PreAuthorize("isAuthenticated() and @accountRoles.isAdmin(authentication.name)")
-public @interface RequiresAdmin {}
+@PreAuthorize("@accessRules.administration(authentication)")
+public @interface RequiresAdministration {}

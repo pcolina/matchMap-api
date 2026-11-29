@@ -1,6 +1,6 @@
 package com.matchmap.api.geo;
 
-import com.matchmap.api.account.RequiresAdmin;
+import com.matchmap.api.account.RequiresAdministration;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -36,7 +36,7 @@ class CatalogImportService {
   record CityRow(
       String key, String countryCode, String name, BigDecimal latitude, BigDecimal longitude) {}
 
-  @RequiresAdmin
+  @RequiresAdministration
   @Transactional
   CatalogImportResult importCatalog(CatalogImportInput input) {
     List<CatalogImportError> errors = new ArrayList<>();
