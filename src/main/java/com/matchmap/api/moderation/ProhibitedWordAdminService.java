@@ -23,7 +23,7 @@ class ProhibitedWordAdminService {
   @Transactional
   ProhibitedWord create(String word, String category, String language) {
     String normalized = validatedNormalized(word, language);
-    if (words.exists(normalized, category)) {
+    if (words.exists(normalized, language)) {
       throw ModerationException.duplicateWord();
     }
     UUID id = words.insert(word, normalized, category, language);
@@ -43,7 +43,7 @@ class ProhibitedWordAdminService {
       throw ModerationException.invalid("id", "Word does not exist");
     }
     String normalized = validatedNormalized(word, language);
-    if (words.existsOther(normalized, category, id)) {
+    if (words.existsOther(normalized, language, id)) {
       throw ModerationException.duplicateWord();
     }
     try {

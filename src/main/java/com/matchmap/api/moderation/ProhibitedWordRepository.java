@@ -16,23 +16,23 @@ class ProhibitedWordRepository {
     this.jdbcTemplate = jdbcTemplate;
   }
 
-  boolean exists(String normalized, String category) {
+  boolean exists(String normalized, String language) {
     Integer count =
         jdbcTemplate.queryForObject(
-            "SELECT count(*) FROM prohibited_word WHERE normalized = ? AND category = ?",
+            "SELECT count(*) FROM prohibited_word WHERE normalized = ? AND language = ?",
             Integer.class,
             normalized,
-            category);
+            language);
     return count != 0;
   }
 
-  boolean existsOther(String normalized, String category, UUID id) {
+  boolean existsOther(String normalized, String language, UUID id) {
     Integer count =
         jdbcTemplate.queryForObject(
-            "SELECT count(*) FROM prohibited_word WHERE normalized = ? AND category = ? AND id <> ?",
+            "SELECT count(*) FROM prohibited_word WHERE normalized = ? AND language = ? AND id <> ?",
             Integer.class,
             normalized,
-            category,
+            language,
             id);
     return count != 0;
   }
