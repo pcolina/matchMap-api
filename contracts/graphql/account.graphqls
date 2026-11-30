@@ -102,4 +102,5 @@ input ChangePasswordInput {
 
 extend type Mutation {
   changePassword(input: ChangePasswordInput!): User!
+  resetUserPassword(id: ID!): CreatedUser!
 }
