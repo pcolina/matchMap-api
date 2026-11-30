@@ -2,7 +2,7 @@
 
 ## 1. Compose port mapping
 
-- [ ] 1.1 Change the `api` port mapping in `infra/docker/docker-compose.yml` to `"${API_PORT:-8080}:8080"`, then verify manually with `docker compose -f infra/docker/docker-compose.yml config` that the mapping shows `8080:8080` when `API_PORT` is unset and `8081:8080` when `API_PORT=8081` (manual check, design.md D4; no automated test).
+- [x] 1.1 Change the `api` port mapping in `infra/docker/docker-compose.yml` to `"${API_PORT:-8080}:8080"`, then verify manually with `docker compose -f infra/docker/docker-compose.yml config` that the mapping shows `8080:8080` when `API_PORT` is unset and `8081:8080` when `API_PORT=8081` (manual check, design.md D4; no automated test).
 - [ ] 1.2 Verify manually that with `API_PORT=8081` the API is published on host port `8081` and not `8080`, by running `docker compose ps` and checking the published ports (manual check, design.md D4; no automated test).
 
 ## 2. Configuration and documentation
