@@ -31,14 +31,14 @@ class UserAdministrationIT {
   @Autowired JdbcTemplate jdbcTemplate;
 
   @Test
-  void administratorCreatesAUserWithStatusNewAndATemporaryPassword() throws Exception {
+  void administratorCreatesAnActiveUserWithATemporaryPassword() throws Exception {
     var admin = signedInAccount("ADMIN", "web");
     var email = "created" + uniqueSuffix() + "@example.com";
 
     var response = call(createUser(email, "USER"), admin);
 
     assertThat(response.at("/errors").isMissingNode()).isTrue();
-    assertThat(response.at("/data/createUser/user/status").asString()).isEqualTo("NEW");
+    assertThat(response.at("/data/createUser/user/status").asString()).isEqualTo("ACTIVE");
     assertThat(response.at("/data/createUser/user/role").asString()).isEqualTo("USER");
     assertThat(response.at("/data/createUser/user/email").asString()).isEqualTo(email);
     assertThat(response.at("/data/createUser/temporaryPassword").asString()).hasSize(16);

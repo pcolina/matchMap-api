@@ -48,7 +48,6 @@ class UserAdministrationService {
         new UserAccount(
             UUID.randomUUID(), email, username, passwordEncoder.encode(password), Instant.now());
     account.changeRole(input.role());
-    account.changeStatus(UserStatus.NEW);
     try {
       return new CreatedUser(accounts.saveAndFlush(account), password);
     } catch (DataIntegrityViolationException e) {
