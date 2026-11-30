@@ -22,6 +22,15 @@ class AccountException extends RuntimeException {
         "SELF_CHANGE_NOT_ALLOWED", null, "An administrator cannot change their own status or role");
   }
 
+  static AccountException selfPasswordResetNotAllowed() {
+    return new AccountException(
+        "SELF_CHANGE_NOT_ALLOWED", null, "An administrator cannot reset their own password");
+  }
+
+  static AccountException invalidResetToken() {
+    return new AccountException("INVALID_RESET_TOKEN", null, "Reset token is invalid or expired");
+  }
+
   static AccountException passwordInvalid(String field) {
     return new AccountException("PASSWORD_INVALID", field, "Invalid password");
   }

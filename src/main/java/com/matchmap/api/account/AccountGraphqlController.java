@@ -18,6 +18,7 @@ class AccountGraphqlController {
   private final AccountPageService accountPageService;
   private final UserAdministrationService userAdministration;
   private final PasswordChangeService passwordChange;
+  private final PasswordResetService passwordReset;
 
   AccountGraphqlController(
       RegistrationService registrationService,
@@ -25,13 +26,15 @@ class AccountGraphqlController {
       FirstVisitService firstVisitService,
       AccountPageService accountPageService,
       UserAdministrationService userAdministration,
-      PasswordChangeService passwordChange) {
+      PasswordChangeService passwordChange,
+      PasswordResetService passwordReset) {
     this.registrationService = registrationService;
     this.accounts = accounts;
     this.firstVisitService = firstVisitService;
     this.accountPageService = accountPageService;
     this.userAdministration = userAdministration;
     this.passwordChange = passwordChange;
+    this.passwordReset = passwordReset;
   }
 
   @QueryMapping
@@ -54,9 +57,21 @@ class AccountGraphqlController {
   }
 
   @MutationMapping
+  @RequiresUserAdministration
+  PasswordReset resetUserPassword(@Argument String id, Principal principal) {
+    return userAdministration.resetPassword(id, UUID.fromString(principal.getName()));
+  }
+
+  @MutationMapping
   @PreAuthorize("@accessRules.signedIn(authentication)")
   UserAccount changePassword(@Argument ChangePasswordInput input, Principal principal) {
     return passwordChange.change(UUID.fromString(principal.getName()), input);
+  }
+
+  @MutationMapping
+  @PreAuthorize("permitAll()")
+  boolean completePasswordReset(@Argument CompletePasswordResetInput input) {
+    return passwordReset.complete(input);
   }
 
   @MutationMapping

@@ -6,15 +6,15 @@ Lets administrators create user accounts, change their role and deactivate them 
 ## Requirements
 
 ### Requirement: Administrators create accounts
-The GraphQL mutation `createUser(input: CreateUserInput!): CreatedUser!` SHALL require the role `ADMIN`. `CreateUserInput` SHALL contain `email` and `role`, both required. The system SHALL normalize the email and generate the username as in registration. The new account SHALL have status `NEW`.
+The GraphQL mutation `createUser(input: CreateUserInput!): CreatedUser!` SHALL require the role `ADMIN`. `CreateUserInput` SHALL contain `email` and `role`, both required. The system SHALL normalize the email and generate the username as in registration. The new account SHALL have status `ACTIVE`.
 
 #### Scenario: Administrator creates a user
 - **WHEN** an administrator calls `createUser` with email `ana@example.com` and role `USER`
-- **THEN** the response contains `user` with status `NEW`, role `USER` and username `ana`
+- **THEN** the response contains `user` with status `ACTIVE`, role `USER` and username `ana`
 
 #### Scenario: Created user can sign in with the temporary password
 - **WHEN** a client signs in as the created account with `temporaryPassword` from `mobile`
-- **THEN** the sign-in succeeds, because the role is `USER` and the status is `NEW`
+- **THEN** the sign-in succeeds, because the role is `USER` and the status is `ACTIVE`
 
 #### Scenario: Email already in use
 - **WHEN** an administrator calls `createUser` with an email that an account already uses, in any letter case
@@ -42,7 +42,7 @@ The system SHALL generate for each created account a temporary password that fol
 - **THEN** the later response contains no password field
 
 ### Requirement: Administrators change only the role and the status
-The GraphQL mutation `updateUser(id: ID!, input: UpdateUserInput!): UserSummary!` SHALL require the role `ADMIN`. `UpdateUserInput` SHALL contain only `role` and `status`, both optional, and at least one SHALL be given. No other field of the account SHALL change. `status` SHALL accept `ACTIVE` and `INACTIVE`; `NEW` SHALL NOT be assigned by `updateUser`.
+The GraphQL mutation `updateUser(id: ID!, input: UpdateUserInput!): UserSummary!` SHALL require the role `ADMIN`. `UpdateUserInput` SHALL contain only `role` and `status`, both optional, and at least one SHALL be given. No other field of the account SHALL change. `status` SHALL accept `ACTIVE` and `INACTIVE` and nothing else.
 
 #### Scenario: Administrator changes the role
 - **WHEN** an administrator calls `updateUser` with `role` `ADMIN` for an account with role `USER`
@@ -57,11 +57,6 @@ The GraphQL mutation `updateUser(id: ID!, input: UpdateUserInput!): UserSummary!
 #### Scenario: Administrator reactivates an account
 - **WHEN** an administrator calls `updateUser` with `status` `ACTIVE` for an `INACTIVE` account
 - **THEN** the response contains that account with status `ACTIVE`
-
-#### Scenario: Status NEW cannot be assigned
-- **WHEN** an administrator calls `updateUser` with `status` `NEW`
-- **THEN** the response has an error whose `extensions.code` is `VALIDATION_FAILED` and whose `extensions.field` is `status`
-- **AND** the account is unchanged
 
 #### Scenario: Empty update
 - **WHEN** an administrator calls `updateUser` with an input that has no `role` and no `status`
@@ -87,15 +82,19 @@ The system SHALL NOT offer any operation that deletes an account. Deactivating a
 - **THEN** no such mutation exists
 
 ### Requirement: Account status values
-An account SHALL have exactly one status, `NEW`, `ACTIVE` or `INACTIVE`. An account created by an administrator SHALL start as `NEW`. A registered account SHALL start as `ACTIVE`.
+An account SHALL have exactly one status, `ACTIVE` or `INACTIVE`. An account created by an administrator SHALL start as `ACTIVE`. A registered account SHALL start as `ACTIVE`. A password reset SHALL NOT change the status.
 
 #### Scenario: Status of an administrator-created account
 - **WHEN** an administrator creates an account
-- **THEN** the account has status `NEW`
+- **THEN** the account has status `ACTIVE`
 
 #### Scenario: Status of a registered account
 - **WHEN** a client registers an account
 - **THEN** the account has status `ACTIVE`
+
+#### Scenario: Status after a reset
+- **WHEN** an administrator resets the password of an account
+- **THEN** the account keeps its previous status
 
 ### Requirement: Administrator-created usernames follow the registration rule
 An account created by `createUser` SHALL get its username with the same rule as `register`: generated from the email, unique ignoring case, and replaced by the fallback when the generated name is blocked by the moderation rules.
@@ -141,3 +140,37 @@ An administrator SHALL NOT set their own status to `INACTIVE`, and SHALL NOT cha
 #### Scenario: Self reactivation stays allowed
 - **WHEN** an administrator calls `updateUser` with their own id and status `ACTIVE`
 - **THEN** the request succeeds
+
+### Requirement: Administrators reset a user's password
+The GraphQL mutation `resetUserPassword(id: ID!): PasswordReset!` SHALL require the role `ADMIN`. It SHALL generate a new temporary password that follows the password policy and store its hash. It SHALL NOT change the status of the account. The response SHALL contain `user` (a `UserSummary`), `temporaryPassword` and `resetToken`, which are returned only in that response. `resetToken` SHALL be valid for 24 hours and for one use only, and a new reset SHALL revoke the unused reset tokens of the account.
+
+#### Scenario: Administrator resets a password
+- **WHEN** an administrator calls `resetUserPassword` for an `ACTIVE` account
+- **THEN** the response contains that account with status `ACTIVE` and a `temporaryPassword` that follows the password policy
+
+#### Scenario: Reset password works for signing in
+- **WHEN** a client signs in with the `temporaryPassword` of a reset account
+- **THEN** the sign-in succeeds, and the old password no longer works
+
+#### Scenario: Reset of an inactive account
+- **WHEN** an administrator resets the password of an `INACTIVE` account
+- **THEN** the account keeps status `INACTIVE`, and it cannot sign in until an administrator sets its status to `ACTIVE` with `updateUser`
+
+#### Scenario: Unknown account
+- **WHEN** an administrator resets the password of an id that no account has
+- **THEN** the error has `extensions.code` `NOT_FOUND`
+
+#### Scenario: Administrator resets their own password
+- **WHEN** an administrator calls `resetUserPassword` with their own id
+- **THEN** the error has `extensions.code` `SELF_CHANGE_NOT_ALLOWED` and the password is unchanged
+
+#### Scenario: Non-administrator resets a password
+- **WHEN** an account without the role `ADMIN` calls `resetUserPassword`
+- **THEN** the request is rejected with `extensions.classification` `FORBIDDEN` and `extensions.code` `FORBIDDEN`, and the password is unchanged
+
+### Requirement: Reset ends the other sessions
+A successful `resetUserPassword` SHALL revoke every refresh token of the account.
+
+#### Scenario: Refresh token stops working after a reset
+- **WHEN** a client holds a refresh token of an account and an administrator resets its password
+- **THEN** refreshing with that token returns HTTP 401 with body `{"error": "invalid_refresh_token"}`

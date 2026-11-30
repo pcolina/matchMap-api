@@ -44,6 +44,7 @@ class UserListIT {
   void emptyAccountsAndSignInAdministrator() throws Exception {
     jdbcTemplate.update("DELETE FROM user_city_pin");
     jdbcTemplate.update("DELETE FROM refresh_token");
+    jdbcTemplate.update("DELETE FROM password_reset_token");
     jdbcTemplate.update("DELETE FROM user_account");
     admin = signedInAccount(true);
     jdbcTemplate.update(

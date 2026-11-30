@@ -1,7 +1,7 @@
 # account-password Specification
 
 ## Purpose
-Lets a signed-in account replace its own password, which moves a new account from status `NEW` to `ACTIVE` and ends its other sessions.
+Lets a signed-in account replace its own password and ends its other sessions.
 
 ## Requirements
 
@@ -31,17 +31,6 @@ The GraphQL mutation `changePassword(input: ChangePasswordInput!): User!` SHALL 
 - **WHEN** an anonymous client calls `changePassword`
 - **THEN** the request fails with `extensions.classification` `UNAUTHORIZED` and nothing changes
 
-### Requirement: Changing the password activates a new account
-An account with status `NEW` SHALL move to status `ACTIVE` when its password is changed successfully. An account with status `ACTIVE` SHALL keep its status.
-
-#### Scenario: New account becomes active
-- **WHEN** an account with status `NEW` changes its password successfully
-- **THEN** the account has status `ACTIVE`
-
-#### Scenario: Active account keeps its status
-- **WHEN** an account with status `ACTIVE` changes its password successfully
-- **THEN** the account has status `ACTIVE`
-
 ### Requirement: Password change ends the other sessions
 A successful password change SHALL revoke every refresh token of the account, so that no session keeps working with the old password.
 
@@ -55,3 +44,26 @@ A password change that fails for any reason SHALL NOT revoke any refresh token a
 #### Scenario: Wrong current password keeps sessions
 - **WHEN** a client holds a refresh token and sends `changePassword` with a wrong `currentPassword`
 - **THEN** refreshing with that token still returns new tokens
+
+### Requirement: Password reset with a token
+The GraphQL mutation `completePasswordReset(input: CompletePasswordResetInput!): Boolean!` SHALL NOT require a session. `CompletePasswordResetInput` SHALL contain `token` and `newPassword`, both required. A valid token SHALL replace the password with `newPassword`, which SHALL follow the password policy, mark the token as used, and revoke every refresh token of the account. The token SHALL be usable once.
+
+#### Scenario: Reset with a valid token
+- **WHEN** a client sends a valid unused token and a `newPassword` that follows the policy
+- **THEN** the response is `true`, the account signs in with `newPassword`, and the old password no longer works
+
+#### Scenario: Token used twice
+- **WHEN** a client sends a token that was already used
+- **THEN** the error has `extensions.code` `INVALID_RESET_TOKEN` and the password is unchanged
+
+#### Scenario: Expired token
+- **WHEN** a client sends a token older than 24 hours
+- **THEN** the error has `extensions.code` `INVALID_RESET_TOKEN` and the password is unchanged
+
+#### Scenario: Invalid token
+- **WHEN** a client sends a token that matches no reset
+- **THEN** the error has `extensions.code` `INVALID_RESET_TOKEN` and the password is unchanged
+
+#### Scenario: New password breaks the policy
+- **WHEN** a client sends a valid token and a `newPassword` that breaks the policy
+- **THEN** the error has `extensions.code` `PASSWORD_INVALID` and `extensions.field` `newPassword`, the token stays unused, and the password is unchanged

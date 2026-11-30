@@ -303,11 +303,11 @@ An account with a role other than `USER` SHALL NOT sign in with `X-Client: mobil
 - **WHEN** an account with role `ADMIN`, status `ACTIVE` and correct credentials posts to `/api/auth/login` with `X-Client: web`
 - **THEN** the response is HTTP 200 with an `accessToken`
 
-### Requirement: New and active users sign in with either client
-An account with role `USER` and status `NEW` or `ACTIVE` SHALL sign in with `X-Client: web` or `mobile`.
+### Requirement: Active users sign in with either client
+An account with role `USER` and status `ACTIVE` SHALL sign in with `X-Client: web` or `mobile`.
 
-#### Scenario: New user signs in with the temporary password
-- **WHEN** an account with role `USER` and status `NEW` posts its correct credentials to `/api/auth/login` with `X-Client: mobile`
+#### Scenario: Created user signs in with the temporary password
+- **WHEN** an account with role `USER` and status `ACTIVE` posts its correct credentials to `/api/auth/login` with `X-Client: mobile`
 - **THEN** the response is HTTP 200 with tokens
 
 ### Requirement: Refused sign-ins look like a wrong password

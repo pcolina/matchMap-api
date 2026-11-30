@@ -31,14 +31,14 @@ class UserAdministrationIT {
   @Autowired JdbcTemplate jdbcTemplate;
 
   @Test
-  void administratorCreatesAUserWithStatusNewAndATemporaryPassword() throws Exception {
+  void administratorCreatesAnActiveUserWithATemporaryPassword() throws Exception {
     var admin = signedInAccount("ADMIN", "web");
     var email = "created" + uniqueSuffix() + "@example.com";
 
     var response = call(createUser(email, "USER"), admin);
 
     assertThat(response.at("/errors").isMissingNode()).isTrue();
-    assertThat(response.at("/data/createUser/user/status").asString()).isEqualTo("NEW");
+    assertThat(response.at("/data/createUser/user/status").asString()).isEqualTo("ACTIVE");
     assertThat(response.at("/data/createUser/user/role").asString()).isEqualTo("USER");
     assertThat(response.at("/data/createUser/user/email").asString()).isEqualTo(email);
     assertThat(response.at("/data/createUser/temporaryPassword").asString()).hasSize(16);
@@ -108,17 +108,6 @@ class UserAdministrationIT {
     assertThat(
             call(updateUser(id, "status: ACTIVE"), admin).at("/data/updateUser/status").asString())
         .isEqualTo("ACTIVE");
-  }
-
-  @Test
-  void statusNewCannotBeAssigned() throws Exception {
-    var admin = signedInAccount("ADMIN", "web");
-    var id = createdId(admin);
-
-    var response = call(updateUser(id, "status: NEW"), admin);
-
-    assertThat(response.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
-    assertThat(response.at("/errors/0/extensions/field").asString()).isEqualTo("status");
   }
 
   @Test

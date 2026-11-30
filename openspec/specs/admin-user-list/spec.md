@@ -52,7 +52,7 @@ Each item SHALL contain `id`, `email`, `username`, `role`, `status` and `created
 
 #### Scenario: Listed account shows its status
 - **WHEN** an administrator queries `users` for `status` on an item
-- **THEN** the item contains the account's status: `NEW`, `ACTIVE` or `INACTIVE`
+- **THEN** the item contains the account's status: `ACTIVE` or `INACTIVE`
 
 ### Requirement: Only administrators list the accounts
 

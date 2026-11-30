@@ -70,7 +70,6 @@ extend type Query {
 }
 
 enum UserStatus {
-  NEW
   ACTIVE
   INACTIVE
 }
@@ -102,4 +101,17 @@ input ChangePasswordInput {
 
 extend type Mutation {
   changePassword(input: ChangePasswordInput!): User!
+  resetUserPassword(id: ID!): PasswordReset!
+  completePasswordReset(input: CompletePasswordResetInput!): Boolean!
+}
+
+type PasswordReset {
+  user: UserSummary!
+  temporaryPassword: String!
+  resetToken: String!
+}
+
+input CompletePasswordResetInput {
+  token: String!
+  newPassword: String!
 }
