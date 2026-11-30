@@ -54,6 +54,12 @@ class AccountGraphqlController {
   }
 
   @MutationMapping
+  @RequiresUserAdministration
+  CreatedUser resetUserPassword(@Argument String id) {
+    return userAdministration.resetPassword(id);
+  }
+
+  @MutationMapping
   @PreAuthorize("@accessRules.signedIn(authentication)")
   UserAccount changePassword(@Argument ChangePasswordInput input, Principal principal) {
     return passwordChange.change(UUID.fromString(principal.getName()), input);

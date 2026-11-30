@@ -85,6 +85,15 @@ class UserAdministrationService {
     return account;
   }
 
+  @Transactional
+  CreatedUser resetPassword(String accountId) {
+    var account = accounts.findById(parseId(accountId)).orElseThrow(AccountException::notFound);
+    var password = temporaryPasswords.generate();
+    account.changePassword(passwordEncoder.encode(password));
+    account.changeStatus(UserStatus.NEW);
+    return new CreatedUser(account, password);
+  }
+
   private static UUID parseId(String value) {
     try {
       return UUID.fromString(value);
