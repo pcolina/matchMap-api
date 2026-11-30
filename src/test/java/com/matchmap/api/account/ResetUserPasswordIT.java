@@ -4,6 +4,9 @@ import static com.matchmap.api.support.GraphqlRequests.uniqueSuffix;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.matchmap.api.TestcontainersConfiguration;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -135,6 +138,68 @@ class ResetUserPasswordIT {
         .accept(MediaType.APPLICATION_JSON)
         .content(JSON.writeValueAsString(Map.of("refreshToken", refreshToken)))
         .exchange();
+  }
+
+  @Test
+  void resetReturnsARandomResetToken() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var id = idOf(registeredEmail());
+
+    var response = resetWithToken(id, admin);
+
+    assertThat(response.at("/errors").isMissingNode()).isTrue();
+    assertThat(response.at("/data/resetUserPassword/resetToken").asString())
+        .matches("[A-Za-z0-9_-]{43}");
+  }
+
+  @Test
+  void resetTokenIsStoredOnlyAsAHash() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var id = idOf(registeredEmail());
+    var token = resetWithToken(id, admin).at("/data/resetUserPassword/resetToken").asString();
+
+    var byHash =
+        jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM password_reset_token WHERE token_hash = ?",
+            Integer.class,
+            sha256Hex(token));
+    var byPlainToken =
+        jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM password_reset_token WHERE token_hash = ?", Integer.class, token);
+
+    assertThat(byHash).isEqualTo(1);
+    assertThat(byPlainToken).isZero();
+  }
+
+  @Test
+  void newResetRevokesThePreviousUnusedTokens() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var id = idOf(registeredEmail());
+    resetWithToken(id, admin);
+    resetWithToken(id, admin);
+
+    var unused =
+        jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM password_reset_token"
+                + " WHERE account_id = CAST(? AS uuid) AND used_at IS NULL",
+            Integer.class,
+            id);
+
+    assertThat(unused).isEqualTo(1);
+  }
+
+  private JsonNode resetWithToken(String id, String adminToken) throws Exception {
+    return call(
+        "mutation { resetUserPassword(id: \""
+            + id
+            + "\") { user { id } temporaryPassword resetToken } }",
+        adminToken);
+  }
+
+  private static String sha256Hex(String value) throws Exception {
+    return HexFormat.of()
+        .formatHex(
+            MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
   }
 
   private String registeredEmail() throws Exception {

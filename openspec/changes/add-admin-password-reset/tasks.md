@@ -27,6 +27,6 @@
 
 - [x] 5.1 Write a failing schema test that `resetUserPassword` returns `resetToken` in `PasswordReset` and that `completePasswordReset(input: CompletePasswordResetInput!): Boolean!` exists, then update the contract and verify it passes
 - [x] 5.2 Write a failing persistence test that `password_reset_token` has a `token_hash` column and no plain token column, then add migration `V13__create_password_reset_token.sql` and verify it passes
-- [ ] 5.3 Write failing integration tests for "Administrator resets a password" returning a `resetToken` of 32 random bytes, storing only its hash, and revoking the previous unused tokens, then implement the generation and verify they pass
+- [x] 5.3 Write failing integration tests for "Administrator resets a password" returning a `resetToken` of 32 random bytes, storing only its hash, and revoking the previous unused tokens, then implement the generation and verify they pass
 - [ ] 5.4 Write failing integration tests for "Reset with a valid token", "Token used twice", "Expired token", "Invalid token" and "New password breaks the policy", then implement `completePasswordReset` and verify they pass
 - [ ] 5.5 Run the full check and verify every changed scenario has a test

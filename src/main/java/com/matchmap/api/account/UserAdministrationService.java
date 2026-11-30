@@ -1,6 +1,7 @@
 package com.matchmap.api.account;
 
 import jakarta.validation.Validator;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -19,6 +20,7 @@ class UserAdministrationService {
   private final UsernameAssigner usernames;
   private final TemporaryPasswordGenerator temporaryPasswords;
   private final ApplicationEventPublisher events;
+  private final PasswordResetTokenRepository resetTokens;
 
   UserAdministrationService(
       UserAccountRepository accounts,
@@ -26,13 +28,15 @@ class UserAdministrationService {
       Validator validator,
       UsernameAssigner usernames,
       TemporaryPasswordGenerator temporaryPasswords,
-      ApplicationEventPublisher events) {
+      ApplicationEventPublisher events,
+      PasswordResetTokenRepository resetTokens) {
     this.accounts = accounts;
     this.passwordEncoder = passwordEncoder;
     this.validator = validator;
     this.usernames = usernames;
     this.temporaryPasswords = temporaryPasswords;
     this.events = events;
+    this.resetTokens = resetTokens;
   }
 
   @Transactional
@@ -82,7 +86,7 @@ class UserAdministrationService {
   }
 
   @Transactional
-  CreatedUser resetPassword(String accountId, UUID actorId) {
+  PasswordReset resetPassword(String accountId, UUID actorId) {
     var targetId = parseId(accountId);
     var account = accounts.findById(targetId).orElseThrow(AccountException::notFound);
     if (targetId.equals(actorId)) {
@@ -91,7 +95,17 @@ class UserAdministrationService {
     var password = temporaryPasswords.generate();
     account.changePassword(passwordEncoder.encode(password));
     events.publishEvent(new PasswordChanged(targetId));
-    return new CreatedUser(account, password);
+    var now = Instant.now();
+    resetTokens.findByAccountIdAndUsedAtIsNull(targetId).forEach(token -> token.markUsed(now));
+    var resetToken = PasswordResetTokens.generate();
+    resetTokens.save(
+        new PasswordResetToken(
+            UUID.randomUUID(),
+            targetId,
+            PasswordResetTokens.hash(resetToken),
+            now,
+            now.plus(Duration.ofHours(24))));
+    return new PasswordReset(account, password, resetToken);
   }
 
   private static UUID parseId(String value) {
