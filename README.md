@@ -148,7 +148,7 @@ The project includes a test entry point that starts a throwaway PostGIS containe
 |---|---|
 | `POSTGRES_DB is required` when running Compose | `infra/docker/.env` does not exist. Create it from `.env.example`. |
 | `Cannot connect to the Docker daemon` | Docker is not running. Start Docker Desktop and wait until it reports ready. |
-| `port is already allocated` on `8080` or `5433` | Another process uses the port. Stop it, or change `POSTGRES_PORT` in `infra/docker/.env` (for `8080`, the port is fixed in `docker-compose.yml`). |
+| `port is already allocated` on `8080` or `5433` | Another process uses the port. Stop it, or change `API_PORT` (for `8080`) or `POSTGRES_PORT` (for `5433`) in `infra/docker/.env`. |
 | API container exits or stays unhealthy | Read the logs with `docker logs matchmap-backend-api-1`. |
 | Start from an empty database | `docker compose -f infra/docker/docker-compose.yml down -v`, then `up -d --build`. This deletes all local data. |
 
@@ -328,6 +328,7 @@ Local configuration lives in `infra/docker/.env` (git-ignored), created from [`i
 | `POSTGRES_USER` | `matchmap` | Database user |
 | `POSTGRES_PASSWORD` | `change-me` | Database password |
 | `POSTGRES_PORT` | `5433` | Host port where PostGIS is published |
+| `API_PORT` | `8080` | Host port where the API is published. The API then runs at `http://localhost:<API_PORT>` |
 
 Secrets are never committed. Every `.env` file has a committed `.env.example` with placeholder values.
 
