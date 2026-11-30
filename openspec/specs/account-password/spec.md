@@ -1,7 +1,7 @@
 # account-password Specification
 
 ## Purpose
-Lets a signed-in account replace its own password, which moves a new account from status `NEW` to `ACTIVE` and ends its other sessions.
+Lets a signed-in account replace its own password and ends its other sessions.
 
 ## Requirements
 

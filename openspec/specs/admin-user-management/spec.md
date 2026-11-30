@@ -58,10 +58,6 @@ The GraphQL mutation `updateUser(id: ID!, input: UpdateUserInput!): UserSummary!
 - **WHEN** an administrator calls `updateUser` with `status` `ACTIVE` for an `INACTIVE` account
 - **THEN** the response contains that account with status `ACTIVE`
 
-#### Scenario: Status NEW does not exist
-- **WHEN** an administrator calls `updateUser` with `status` `NEW`
-- **THEN** the request fails with a GraphQL validation error and the account is unchanged
-
 #### Scenario: Empty update
 - **WHEN** an administrator calls `updateUser` with an input that has no `role` and no `status`
 - **THEN** the response has an error whose `extensions.code` is `VALIDATION_FAILED` and whose `extensions.field` is `input`
