@@ -36,9 +36,6 @@ class PasswordChangeService {
       throw AccountException.validationFailed("newPassword");
     }
     account.changePassword(passwordEncoder.encode(input.newPassword()));
-    if (account.getStatus() == UserStatus.NEW) {
-      account.changeStatus(UserStatus.ACTIVE);
-    }
     events.publishEvent(new PasswordChanged(accountId));
     return account;
   }

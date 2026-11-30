@@ -87,7 +87,7 @@ class ChangePasswordIT {
   }
 
   @Test
-  void newAccountBecomesActiveAfterTheChange() throws Exception {
+  void administratorCreatedAccountKeepsItsActiveStatusAfterTheChange() throws Exception {
     var admin = adminToken();
     var email = "newchange" + uniqueSuffix() + "@example.com";
     var temporary =
