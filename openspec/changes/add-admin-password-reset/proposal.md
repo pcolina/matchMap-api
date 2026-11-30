@@ -14,6 +14,9 @@ The status `NEW` is also removed. It was meant to mark accounts with a temporary
 - All refresh tokens of the account are revoked, so existing sessions stop working.
 - An administrator cannot reset their own password with this operation; they use `changePassword`.
 - Errors: `NOT_FOUND` for an unknown account, `SELF_CHANGE_NOT_ALLOWED` for the own account, `FORBIDDEN` for a caller without the role.
+- `resetUserPassword` also returns `resetToken`: a random, single-use token valid for 24 hours. In this version it is returned only to the administrator, as a provisional way to deliver it until email exists (issue #68).
+- New mutation `completePasswordReset(input: CompletePasswordResetInput!): Boolean!`, without a session. It takes `token` and `newPassword`, checks that the token exists, is not used and has not expired, applies the password policy, stores the new hash, marks the token as used and revokes the refresh tokens of the account.
+- Error `INVALID_RESET_TOKEN` for an unknown, used or expired token.
 - Removal of the status `NEW` from the whole API and database:
   - `UserStatus` and the contract enum keep only `ACTIVE` and `INACTIVE`.
   - `createUser` creates `ACTIVE` accounts.
@@ -23,7 +26,8 @@ The status `NEW` is also removed. It was meant to mark accounts with a temporary
 
 Decisions taken in this proposal (to be reviewed):
 
-- The reset does not send email. The temporary password is only shown to the administrator, as in `createUser`, until issue #63.
+- The reset does not send email. The temporary password and the reset token are only shown to the administrator, as in `createUser`, until issue #68.
+- Tokens are stored only as SHA-256 hashes and are never written to logs.
 - The temporary password is not forced to change. Without `NEW`, the API cannot tell that an account still has a temporary password. Tracking that (for example a `mustChangePassword` flag) is out of scope and is decided later.
 
 ## Capabilities
@@ -41,7 +45,7 @@ Decisions taken in this proposal (to be reviewed):
 
 - Contract `contracts/graphql/account.graphqls`: mutation `resetUserPassword`; enum `UserStatus` without `NEW`.
 - Code: `UserStatus`, `UserAdministrationService`, `PasswordChangeService`, `AccountGraphqlController`, `AccountException`.
-- Database: new migration `V12__remove_new_user_status.sql`. `V11` is not edited.
+- Database: migrations `V12__remove_new_user_status.sql` and `V13__create_password_reset_token.sql`. `V11` is not edited.
 
 ## Out of scope
 
@@ -49,6 +53,7 @@ Decisions taken in this proposal (to be reviewed):
 - Self-service reset without the old password (issue #63).
 - Showing the temporary password again after the response.
 - Forcing a change of a temporary password (no decision yet).
+- The public "forgot my password" request and the email delivery of the token (issues #63 and #68).
 
 ## Depends on
 

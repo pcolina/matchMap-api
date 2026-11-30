@@ -31,6 +31,28 @@ class ResetPasswordSchemaIT {
         .contains("resetUserPassword");
   }
 
+  @Test
+  void mutationCompletePasswordResetExists() {
+    var response = graphql(body("{ __type(name: \"Mutation\") { fields { name } } }"));
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.data.__type.fields[*].name")
+        .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+        .contains("completePasswordReset");
+  }
+
+  @Test
+  void resetUserPasswordReturnsAPasswordReset() {
+    var response = graphql(body("{ __type(name: \"PasswordReset\") { fields { name } } }"));
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.data.__type.fields[*].name")
+        .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
+        .containsExactlyInAnyOrder("user", "temporaryPassword", "resetToken");
+  }
+
   private MvcTestResult graphql(String requestBody) {
     return mockMvc
         .post()

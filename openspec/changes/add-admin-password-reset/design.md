@@ -27,6 +27,8 @@
 
 **Sessions.** The reset publishes the same `PasswordChanged` event as a password change, so the existing listener in `RefreshTokenService` revokes the tokens. No new revocation code.
 
+**Reset token.** `resetUserPassword` generates a random 32-byte token, encoded in Base64URL, and returns it once to the administrator in `PasswordReset.resetToken`. Only its SHA-256 hash is stored, in the new table `password_reset_token` (account, hash, `expires_at` set to creation plus 24 hours, `used_at`). A new reset revokes the unused tokens of the account. `completePasswordReset` accepts the token only if its hash matches a row that is not used and has not expired, and then marks the row as used. The token is not a session and no other operation accepts it. Alternative: a JWT with a `purpose` claim. Rejected for now, because a stored hash gives single use and immediate revocation without extra logic. Tokens are never written to logs.
+
 **Self guard.** An administrator resetting their own password is refused with `SELF_CHANGE_NOT_ALLOWED`, so the own password is always changed through `changePassword` with the current password. Alternative: allow it. Rejected, because it would bypass the current-password check. The message is specific to password resets, because the existing message for `updateUser` talks about status and role.
 
 **Errors.** `NOT_FOUND` for an unknown id, `SELF_CHANGE_NOT_ALLOWED` for the own id, `FORBIDDEN` through the existing security resolver.
@@ -41,3 +43,5 @@
 ## Migration Plan
 
 Migration `V12` converts existing `NEW` accounts to `ACTIVE` and replaces the check constraint. Rollback is a code revert plus a new migration that restores the constraint; the converted rows are not restored to `NEW`.
+
+Migration `V13` creates the table `password_reset_token`. Rollback drops the table.

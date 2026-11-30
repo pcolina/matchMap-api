@@ -22,3 +22,11 @@
 - [x] 4.3 Write a failing persistence test that rejects status `NEW` in `user_account`, then add migration `V12__remove_new_user_status.sql` (converts existing `NEW` rows to `ACTIVE` and replaces the check constraint) and verify it passes
 - [x] 4.4 Write failing tests that `UserStatus` exposes only `ACTIVE` and `INACTIVE` and that `updateUser` with `status` `NEW` fails validation, then remove `NEW` from the contract enum, from `UserStatus`, and from the `updateUser` check, and verify they pass
 - [x] 4.5 Run the full check, including the updated `authentication`, `account-password`, `admin-user-list` and `admin-user-management` scenarios, and verify every changed scenario has a test
+
+## 5. Reset token
+
+- [x] 5.1 Write a failing schema test that `resetUserPassword` returns `resetToken` in `PasswordReset` and that `completePasswordReset(input: CompletePasswordResetInput!): Boolean!` exists, then update the contract and verify it passes
+- [ ] 5.2 Write a failing persistence test that `password_reset_token` has a `token_hash` column and no plain token column, then add migration `V13__create_password_reset_token.sql` and verify it passes
+- [ ] 5.3 Write failing integration tests for "Administrator resets a password" returning a `resetToken` of 32 random bytes, storing only its hash, and revoking the previous unused tokens, then implement the generation and verify they pass
+- [ ] 5.4 Write failing integration tests for "Reset with a valid token", "Token used twice", "Expired token", "Invalid token" and "New password breaks the policy", then implement `completePasswordReset` and verify they pass
+- [ ] 5.5 Run the full check and verify every changed scenario has a test

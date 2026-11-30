@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Administrators reset a user's password
-The GraphQL mutation `resetUserPassword(id: ID!): CreatedUser!` SHALL require the role `ADMIN`. It SHALL generate a new temporary password that follows the password policy and store its hash. It SHALL NOT change the status of the account. The response SHALL contain `user` (a `UserSummary`) and `temporaryPassword`, which is returned only in that response.
+The GraphQL mutation `resetUserPassword(id: ID!): CreatedUser!` SHALL require the role `ADMIN`. It SHALL generate a new temporary password that follows the password policy and store its hash. It SHALL NOT change the status of the account. The response SHALL contain `user` (a `UserSummary`), `temporaryPassword` and `resetToken`, which are returned only in that response. `resetToken` SHALL be valid for 24 hours and for one use only, and a new reset SHALL revoke the unused reset tokens of the account.
 
 #### Scenario: Administrator resets a password
 - **WHEN** an administrator calls `resetUserPassword` for an `ACTIVE` account
