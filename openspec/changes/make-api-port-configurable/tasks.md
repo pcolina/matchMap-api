@@ -7,7 +7,7 @@
 
 ## 2. Configuration and documentation
 
-- [ ] 2.1 Add `API_PORT=8080` to `infra/docker/.env.example` and verify with `docker compose -f infra/docker/docker-compose.yml config` that the example value is the one applied.
+- [x] 2.1 Add `API_PORT=8080` to `infra/docker/.env.example` and verify with `docker compose -f infra/docker/docker-compose.yml config` that the example value is the one applied.
 - [ ] 2.2 Add the `API_PORT` row to the configuration table in `README.md` and update the `port is already allocated` troubleshooting row so it no longer says the `8080` port is fixed; verify by reading the README table and by running the commands it documents.
 
 ## 3. Integration check
