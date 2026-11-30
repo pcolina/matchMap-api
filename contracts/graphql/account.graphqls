@@ -70,7 +70,6 @@ extend type Query {
 }
 
 enum UserStatus {
-  NEW
   ACTIVE
   INACTIVE
 }

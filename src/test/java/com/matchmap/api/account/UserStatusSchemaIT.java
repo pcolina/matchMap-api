@@ -21,14 +21,14 @@ class UserStatusSchemaIT {
   @Autowired MockMvcTester mockMvc;
 
   @Test
-  void userStatusHasTheThreeValues() {
+  void userStatusHasTheTwoValues() {
     var response = graphql(body("{ __type(name: \"UserStatus\") { enumValues { name } } }"));
 
     assertThat(response)
         .bodyJson()
         .extractingPath("$.data.__type.enumValues[*].name")
         .asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.LIST)
-        .containsExactlyInAnyOrder("NEW", "ACTIVE", "INACTIVE");
+        .containsExactlyInAnyOrder("ACTIVE", "INACTIVE");
   }
 
   @Test

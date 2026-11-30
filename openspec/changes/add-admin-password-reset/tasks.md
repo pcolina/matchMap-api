@@ -20,5 +20,5 @@
 - [x] 4.1 Write a failing integration test for "Administrator creates a user" expecting status `ACTIVE`, then make `createUser` create `ACTIVE` accounts and verify it passes
 - [x] 4.2 Rewrite the `ChangePasswordIT` test that expects `NEW` to `ACTIVE` as "Password change keeps an active account active", then remove the `NEW` transition from `PasswordChangeService` and verify it passes
 - [x] 4.3 Write a failing persistence test that rejects status `NEW` in `user_account`, then add migration `V12__remove_new_user_status.sql` (converts existing `NEW` rows to `ACTIVE` and replaces the check constraint) and verify it passes
-- [ ] 4.4 Write failing tests that `UserStatus` exposes only `ACTIVE` and `INACTIVE` and that `updateUser` with `status` `NEW` fails validation, then remove `NEW` from the contract enum, from `UserStatus`, and from the `updateUser` check, and verify they pass
-- [ ] 4.5 Run the full check, including the updated `authentication`, `account-password`, `admin-user-list` and `admin-user-management` scenarios, and verify every changed scenario has a test
+- [x] 4.4 Write failing tests that `UserStatus` exposes only `ACTIVE` and `INACTIVE` and that `updateUser` with `status` `NEW` fails validation, then remove `NEW` from the contract enum, from `UserStatus`, and from the `updateUser` check, and verify they pass
+- [x] 4.5 Run the full check, including the updated `authentication`, `account-password`, `admin-user-list` and `admin-user-management` scenarios, and verify every changed scenario has a test

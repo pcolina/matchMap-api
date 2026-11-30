@@ -111,14 +111,14 @@ class UserAdministrationIT {
   }
 
   @Test
-  void statusNewCannotBeAssigned() throws Exception {
+  void statusNewDoesNotExist() throws Exception {
     var admin = signedInAccount("ADMIN", "web");
     var id = createdId(admin);
 
     var response = call(updateUser(id, "status: NEW"), admin);
 
-    assertThat(response.at("/errors/0/extensions/code").asString()).isEqualTo("VALIDATION_FAILED");
-    assertThat(response.at("/errors/0/extensions/field").asString()).isEqualTo("status");
+    assertThat(response.at("/errors").isMissingNode()).isFalse();
+    assertThat(response.at("/data").isMissingNode() || response.at("/data").isNull()).isTrue();
   }
 
   @Test

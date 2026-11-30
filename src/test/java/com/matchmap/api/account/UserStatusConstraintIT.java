@@ -28,9 +28,7 @@ class UserStatusConstraintIT {
         "c" + id.toString().replace("-", "").substring(0, 20));
 
     assertThatThrownBy(
-            () ->
-                jdbcTemplate.update(
-                    "UPDATE user_account SET status = 'NEW' WHERE id = ?", id))
+            () -> jdbcTemplate.update("UPDATE user_account SET status = 'NEW' WHERE id = ?", id))
         .isInstanceOf(DataAccessException.class);
   }
 }

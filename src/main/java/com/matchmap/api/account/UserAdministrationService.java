@@ -63,9 +63,6 @@ class UserAdministrationService {
     if (input.role() == null && input.status() == null) {
       throw AccountException.validationFailed("input");
     }
-    if (input.status() == UserStatus.NEW) {
-      throw AccountException.validationFailed("status");
-    }
     var targetId = parseId(accountId);
     var account = accounts.findById(targetId).orElseThrow(AccountException::notFound);
     if (targetId.equals(actorId)
