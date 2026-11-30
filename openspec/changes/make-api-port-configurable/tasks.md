@@ -13,9 +13,9 @@
 ## 3. Integration check
 
 - [x] 3.1 Run `docker compose -f infra/docker/docker-compose.yml up -d --build` with `API_PORT` unset, verify `GET http://localhost:8080/actuator/health` returns `UP`, then run it with `API_PORT=8081` and verify `GET http://localhost:8081/actuator/health` returns `UP` and port `8080` is not published.
-- [ ] 3.2 Run `.\gradlew.bat check` and paste the summary in the PR description.
 
 ## Workflow follow-up
 
 - Archive the change after the user approves the implementation.
+- Run `.\gradlew.bat check` in the pull request workflow after archiving, and list the summary in the pull request description.
 - Open the pull request to `main` from the `make-api-port-configurable` branch, with `Closes` omitted because there is no issue.
