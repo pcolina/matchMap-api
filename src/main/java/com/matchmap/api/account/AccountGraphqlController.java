@@ -55,8 +55,8 @@ class AccountGraphqlController {
 
   @MutationMapping
   @RequiresUserAdministration
-  CreatedUser resetUserPassword(@Argument String id) {
-    return userAdministration.resetPassword(id);
+  CreatedUser resetUserPassword(@Argument String id, Principal principal) {
+    return userAdministration.resetPassword(id, UUID.fromString(principal.getName()));
   }
 
   @MutationMapping

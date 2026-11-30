@@ -86,11 +86,16 @@ class UserAdministrationService {
   }
 
   @Transactional
-  CreatedUser resetPassword(String accountId) {
-    var account = accounts.findById(parseId(accountId)).orElseThrow(AccountException::notFound);
+  CreatedUser resetPassword(String accountId, UUID actorId) {
+    var targetId = parseId(accountId);
+    var account = accounts.findById(targetId).orElseThrow(AccountException::notFound);
+    if (targetId.equals(actorId)) {
+      throw AccountException.selfPasswordResetNotAllowed();
+    }
     var password = temporaryPasswords.generate();
     account.changePassword(passwordEncoder.encode(password));
     account.changeStatus(UserStatus.NEW);
+    events.publishEvent(new PasswordChanged(targetId));
     return new CreatedUser(account, password);
   }
 

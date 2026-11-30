@@ -57,6 +57,66 @@ class ResetUserPasswordIT {
     assertThat(signInStatus(email, PASSWORD, "mobile")).isEqualTo(401);
   }
 
+  @Test
+  void unknownAccountIsNotFound() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+
+    var response = reset("00000000-0000-0000-0000-000000000000", admin);
+
+    assertThat(response.at("/errors/0/extensions/code").asString()).isEqualTo("NOT_FOUND");
+  }
+
+  @Test
+  void administratorCannotResetTheirOwnPassword() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var ownId = call("{ me { id } }", admin).at("/data/me/id").asString();
+    var email = call("{ me { email } }", admin).at("/data/me/email").asString();
+
+    var response = reset(ownId, admin);
+
+    assertThat(response.at("/errors/0/extensions/code").asString())
+        .isEqualTo("SELF_CHANGE_NOT_ALLOWED");
+    assertThat(signInStatus(email, PASSWORD, "web")).isEqualTo(200);
+  }
+
+  @Test
+  void userCannotResetAPassword() throws Exception {
+    var user = signedInAccount("USER", "mobile");
+    var email = registeredEmail();
+    var id = idOf(email);
+
+    var response = reset(id, user);
+
+    assertThat(response.at("/errors/0/extensions/classification").asString())
+        .isEqualTo("FORBIDDEN");
+    assertThat(response.at("/errors/0/extensions/code").asString()).isEqualTo("FORBIDDEN");
+    assertThat(signInStatus(email, PASSWORD, "mobile")).isEqualTo(200);
+  }
+
+  @Test
+  void refreshTokenStopsWorkingAfterAReset() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var email = registeredEmail();
+    var refreshToken = body(login(email, PASSWORD, "mobile")).get("refreshToken").asString();
+
+    reset(idOf(email), admin);
+
+    var response = refresh(refreshToken);
+    assertThat(response.getResponse().getStatus()).isEqualTo(401);
+    assertThat(body(response).get("error").asString()).isEqualTo("invalid_refresh_token");
+  }
+
+  private MvcTestResult refresh(String refreshToken) throws Exception {
+    return mockMvc
+        .post()
+        .uri("/api/auth/refresh")
+        .header("X-Client", "mobile")
+        .contentType(MediaType.APPLICATION_JSON)
+        .accept(MediaType.APPLICATION_JSON)
+        .content(JSON.writeValueAsString(Map.of("refreshToken", refreshToken)))
+        .exchange();
+  }
+
   private String registeredEmail() throws Exception {
     var email = "resetpw" + uniqueSuffix() + "@example.com";
     call(
@@ -75,7 +135,8 @@ class ResetUserPasswordIT {
   }
 
   private String signedInAccount(String role, String client) throws Exception {
-    var email = (role.equals("ADMIN") ? "resetadmin" : "resetuser") + uniqueSuffix() + "@example.com";
+    var email =
+        (role.equals("ADMIN") ? "resetadmin" : "resetuser") + uniqueSuffix() + "@example.com";
     call(
         "mutation { register(input: { email: \""
             + email
