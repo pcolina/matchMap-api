@@ -4,19 +4,27 @@
 
 When a user forgets their password, or an account was created with a temporary password that was lost, the control panel has no way to give that user a new password. The only option is to create another account, which is wrong. Users cannot reset their own password without the old one either, and email delivery is not in place yet (issue #63).
 
+The status `NEW` is also removed. It was meant to mark accounts with a temporary password, but it cannot do that reliably: a reset would have to move an account to `NEW`, and an `INACTIVE` account would then become able to sign in. Account status only needs `ACTIVE` and `INACTIVE`.
+
 ## What Changes
 
 - New mutation `resetUserPassword(id: ID!): CreatedUser!`, for administrators only (the `users` area, role `ADMIN`).
 - It generates a new temporary password with the same rule as `createUser` and stores its hash. It returns `user` and `temporaryPassword`, the password is returned once.
-- The account moves to status `NEW`, so the user must change the password with `changePassword` after signing in.
+- The reset does not change the status of the account. An `ACTIVE` account stays `ACTIVE`, and an `INACTIVE` account stays `INACTIVE` and cannot sign in until an administrator sets it to `ACTIVE` with `updateUser`.
 - All refresh tokens of the account are revoked, so existing sessions stop working.
 - An administrator cannot reset their own password with this operation; they use `changePassword`.
 - Errors: `NOT_FOUND` for an unknown account, `SELF_CHANGE_NOT_ALLOWED` for the own account, `FORBIDDEN` for a caller without the role.
+- Removal of the status `NEW` from the whole API and database:
+  - `UserStatus` and the contract enum keep only `ACTIVE` and `INACTIVE`.
+  - `createUser` creates `ACTIVE` accounts.
+  - `changePassword` no longer moves an account from `NEW` to `ACTIVE`; it keeps the status.
+  - `updateUser` no longer has a `NEW` value to reject, because GraphQL rejects it as an unknown enum value.
+  - Migration `V12` moves every existing `NEW` account to `ACTIVE` and replaces the check constraint. Migration `V11` is not edited.
 
 Decisions taken in this proposal (to be reviewed):
 
-- Resetting an `INACTIVE` account is allowed and leaves it `NEW`; to be usable it must also be reactivated with `updateUser`. Resetting does not reactivate on its own.
 - The reset does not send email. The temporary password is only shown to the administrator, as in `createUser`, until issue #63.
+- The temporary password is not forced to change. Without `NEW`, the API cannot tell that an account still has a temporary password. Tracking that (for example a `mustChangePassword` flag) is out of scope and is decided later.
 
 ## Capabilities
 
@@ -24,19 +32,23 @@ Decisions taken in this proposal (to be reviewed):
 - None.
 
 ### Modified Capabilities
-- `admin-user-management`: adds the password reset operation, its errors and the rule that it moves the account to `NEW`.
+- `admin-user-management`: adds the password reset operation and its errors; `createUser` creates `ACTIVE` accounts; `updateUser` no longer mentions `NEW`; the status values are `ACTIVE` and `INACTIVE`.
+- `account-password`: removes the rule that moves an account from `NEW` to `ACTIVE`.
+- `authentication`: accounts with role `USER` and status `ACTIVE` sign in; `NEW` is removed.
+- `admin-user-list`: the listed status is `ACTIVE` or `INACTIVE`.
 
 ## Impact
 
-- Contract `contracts/graphql/account.graphqls`: mutation `resetUserPassword`.
-- Code: user administration service, GraphQL controller, the refresh token revocation already used by `PasswordChanged`.
-- No database migration.
+- Contract `contracts/graphql/account.graphqls`: mutation `resetUserPassword`; enum `UserStatus` without `NEW`.
+- Code: `UserStatus`, `UserAdministrationService`, `PasswordChangeService`, `AccountGraphqlController`, `AccountException`.
+- Database: new migration `V12__remove_new_user_status.sql`. `V11` is not edited.
 
 ## Out of scope
 
 - Email delivery of the temporary password (issue #63).
 - Self-service reset without the old password (issue #63).
 - Showing the temporary password again after the response.
+- Forcing a change of a temporary password (no decision yet).
 
 ## Depends on
 

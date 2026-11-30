@@ -94,7 +94,6 @@ class UserAdministrationService {
     }
     var password = temporaryPasswords.generate();
     account.changePassword(passwordEncoder.encode(password));
-    account.changeStatus(UserStatus.NEW);
     events.publishEvent(new PasswordChanged(targetId));
     return new CreatedUser(account, password);
   }

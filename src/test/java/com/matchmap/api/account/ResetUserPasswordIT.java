@@ -40,7 +40,7 @@ class ResetUserPasswordIT {
 
     assertThat(response.at("/errors").isMissingNode()).isTrue();
     assertThat(response.at("/data/resetUserPassword/user/id").asString()).isEqualTo(id);
-    assertThat(response.at("/data/resetUserPassword/user/status").asString()).isEqualTo("NEW");
+    assertThat(response.at("/data/resetUserPassword/user/status").asString()).isEqualTo("ACTIVE");
     assertThat(response.at("/data/resetUserPassword/temporaryPassword").asString())
         .hasSize(16)
         .satisfies(temporary -> assertThat(PasswordPolicy.isSatisfiedBy(temporary)).isTrue());
@@ -55,6 +55,26 @@ class ResetUserPasswordIT {
 
     assertThat(signInStatus(email, temporary, "mobile")).isEqualTo(200);
     assertThat(signInStatus(email, PASSWORD, "mobile")).isEqualTo(401);
+  }
+
+  @Test
+  void resetOfAnInactiveAccountKeepsItInactive() throws Exception {
+    var admin = signedInAccount("ADMIN", "web");
+    var email = registeredEmail();
+    var id = idOf(email);
+    call(updateUser(id, "status: INACTIVE"), admin);
+
+    var response = reset(id, admin);
+    var temporary = response.at("/data/resetUserPassword/temporaryPassword").asString();
+
+    assertThat(response.at("/data/resetUserPassword/user/status").asString()).isEqualTo("INACTIVE");
+    assertThat(signInStatus(email, temporary, "mobile")).isEqualTo(401);
+    call(updateUser(id, "status: ACTIVE"), admin);
+    assertThat(signInStatus(email, temporary, "mobile")).isEqualTo(200);
+  }
+
+  private static String updateUser(String id, String input) {
+    return "mutation { updateUser(id: \"" + id + "\", input: { " + input + " }) { id status } }";
   }
 
   @Test
