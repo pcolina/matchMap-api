@@ -42,4 +42,12 @@ public class PasswordResetToken {
   void markUsed(Instant now) {
     this.usedAt = now;
   }
+
+  boolean isUsableAt(Instant now) {
+    return usedAt == null && now.isBefore(expiresAt);
+  }
+
+  UUID getAccountId() {
+    return accountId;
+  }
 }
