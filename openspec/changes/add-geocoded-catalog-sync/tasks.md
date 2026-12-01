@@ -15,9 +15,9 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 3. Import matches by position
 
-- [ ] 3.1 Write the failing test for scenario "Row with a known position updates the stored city": import a row for Madrid's position with a slightly different 5th decimal and expect one city, Madrid, updated. Run it and show it failing.
-- [ ] 3.2 Write the failing test for scenario "Row with a new position creates a city": import a row with an unknown position and expect one new city. Run it and show it failing.
-- [ ] 3.3 Write the failing test for scenario "Two rows with the same position in one file reject the file": expect nothing written and the line number of the second row reported. Run it and show it failing.
+- [x] 3.1 Write the failing test for scenario "Row with a known position updates the stored city": import a row for Madrid's position with a slightly different 5th decimal and expect one city, Madrid, updated. Run it and show it failing.
+- [x] 3.2 Write the failing test for scenario "Row with a new position creates a city": import a row with an unknown position and expect one new city. Run it and show it failing.
+- [x] 3.3 Write the failing test for scenario "Two rows with the same position in one file reject the file": expect nothing written and the line number of the second row reported. Run it and show it failing.
 - [ ] 3.4 Change the upsert in `CatalogImportService` to `ON CONFLICT (position_key)`, keep `city_key` unchanged on conflict, and validate duplicate positions within the file. Make 3.1 to 3.3 pass.
 - [ ] 3.5 Confirm that the existing tests for scenarios "Invalid row rejects the whole file", "Re-running the import creates no duplicates" and "Requests do not read the data set" still pass, and that they are named in the test class. Refactor if needed.
 
