@@ -349,4 +349,74 @@ class GeoCatalogMigrationIT {
       }
     }
   }
+
+  @Test
+  @DisplayName("City position is unique at 4 decimal places")
+  void cityAtTheSamePositionIsRejected() throws Exception {
+    try (PostgreSQLContainer postgres =
+        new PostgreSQLContainer(TestcontainersConfiguration.POSTGIS_IMAGE)) {
+      postgres.start();
+      String url = postgres.getJdbcUrl();
+      String user = postgres.getUsername();
+      String password = postgres.getPassword();
+
+      Flyway.configure().dataSource(url, user, password).load().migrate();
+
+      try (Connection connection = DriverManager.getConnection(url, user, password);
+          Statement statement = connection.createStatement()) {
+        statement.executeUpdate(
+            "INSERT INTO country (id, code, name) VALUES"
+                + " ('00000000-0000-0000-0000-000000000101', 'ES', 'Spain')");
+        statement.executeUpdate(
+            "INSERT INTO city (id, city_key, country_id, name, latitude, longitude) VALUES"
+                + " ('00000000-0000-0000-0000-000000000301', 'madrid-es',"
+                + " '00000000-0000-0000-0000-000000000101', 'Madrid', 40.416800, -3.703800)");
+
+        assertThatThrownBy(
+                () ->
+                    statement.executeUpdate(
+                        "INSERT INTO city (id, city_key, country_id, name, latitude, longitude)"
+                            + " VALUES ('00000000-0000-0000-0000-000000000302', 'madrid-copy',"
+                            + " '00000000-0000-0000-0000-000000000101', 'Madrid copy',"
+                            + " 40.416800, -3.703800)"))
+            .isInstanceOf(SQLException.class)
+            .hasMessageContaining("uk_city_position_key");
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("Positions that differ at the 5th decimal are the same position")
+  void positionsThatRoundToTheSameFourDecimalsAreRejected() throws Exception {
+    try (PostgreSQLContainer postgres =
+        new PostgreSQLContainer(TestcontainersConfiguration.POSTGIS_IMAGE)) {
+      postgres.start();
+      String url = postgres.getJdbcUrl();
+      String user = postgres.getUsername();
+      String password = postgres.getPassword();
+
+      Flyway.configure().dataSource(url, user, password).load().migrate();
+
+      try (Connection connection = DriverManager.getConnection(url, user, password);
+          Statement statement = connection.createStatement()) {
+        statement.executeUpdate(
+            "INSERT INTO country (id, code, name) VALUES"
+                + " ('00000000-0000-0000-0000-000000000101', 'ES', 'Spain')");
+        statement.executeUpdate(
+            "INSERT INTO city (id, city_key, country_id, name, latitude, longitude) VALUES"
+                + " ('00000000-0000-0000-0000-000000000401', 'madrid-es',"
+                + " '00000000-0000-0000-0000-000000000101', 'Madrid', 40.416800, -3.703800)");
+
+        assertThatThrownBy(
+                () ->
+                    statement.executeUpdate(
+                        "INSERT INTO city (id, city_key, country_id, name, latitude, longitude)"
+                            + " VALUES ('00000000-0000-0000-0000-000000000402', 'madrid-fine',"
+                            + " '00000000-0000-0000-0000-000000000101', 'Madrid fine',"
+                            + " 40.41684, -3.70384)"))
+            .isInstanceOf(SQLException.class)
+            .hasMessageContaining("uk_city_position_key");
+      }
+    }
+  }
 }
