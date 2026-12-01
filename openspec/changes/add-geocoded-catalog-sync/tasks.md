@@ -23,4 +23,4 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 4. Decision record
 
-- [ ] 4.1 Write `docs/adr/0004-match-cities-by-position.md` with the decision D1 and its alternatives from design.md.
+- [x] 4.1 Write `docs/adr/0004-match-cities-by-position.md` with the decision D1 and its alternatives from design.md.
