@@ -8,9 +8,9 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 2. Database position key
 
-- [ ] 2.1 Write the failing Testcontainers test for scenario "City position is unique at 4 decimal places" in `geo-catalog`: insert two cities with positions that round to the same 4-decimal position and expect the second insert to be rejected. Run it and show it failing.
-- [ ] 2.2 Write the failing Testcontainers test for scenario "Positions that differ at the 5th decimal are the same position": insert `40.41684, -3.70384` after `40.4168, -3.7038` and expect the database to reject it. Run it and show it failing.
-- [ ] 2.3 Add migration `V14__add_city_position_key.sql` with a stored generated column `position_key` and a unique index on it. Make 2.1 and 2.2 pass.
+- [x] 2.1 Write the failing Testcontainers test for scenario "City position is unique at 4 decimal places" in `geo-catalog`: insert two cities with positions that round to the same 4-decimal position and expect the second insert to be rejected. Run it and show it failing.
+- [x] 2.2 Write the failing Testcontainers test for scenario "Positions that differ at the 5th decimal are the same position": insert `40.41684, -3.70384` after `40.4168, -3.7038` and expect the database to reject it. Run it and show it failing.
+- [x] 2.3 Add migration `V14__add_city_position_key.sql` with a stored generated column `position_key` and a unique index on it. Make 2.1 and 2.2 pass.
 - [ ] 2.4 Write the failing Testcontainers test for decision D5: a database at version V13 with two cities at the same rounded position, when migrated to V14, fails and leaves the cities unchanged. Run it and show it failing, then make it pass without editing V14 after it has been applied.
 
 ## 3. Import matches by position
