@@ -10,6 +10,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.FlywayException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -416,6 +417,50 @@ class GeoCatalogMigrationIT {
                             + " 40.41684, -3.70384)"))
             .isInstanceOf(SQLException.class)
             .hasMessageContaining("uk_city_position_key");
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("Migration to the position key fails on duplicate positions and writes nothing")
+  void migrationFailsWhenExistingCitiesCollideAndKeepsThemUnchanged() throws Exception {
+    try (PostgreSQLContainer postgres =
+        new PostgreSQLContainer(TestcontainersConfiguration.POSTGIS_IMAGE)) {
+      postgres.start();
+      String url = postgres.getJdbcUrl();
+      String user = postgres.getUsername();
+      String password = postgres.getPassword();
+
+      Flyway.configure().dataSource(url, user, password).target("13").load().migrate();
+
+      try (Connection connection = DriverManager.getConnection(url, user, password);
+          Statement statement = connection.createStatement()) {
+        statement.executeUpdate(
+            "INSERT INTO country (id, code, name) VALUES"
+                + " ('00000000-0000-0000-0000-000000000101', 'ES', 'Spain')");
+        statement.executeUpdate(
+            "INSERT INTO city (id, city_key, country_id, name, latitude, longitude) VALUES"
+                + " ('00000000-0000-0000-0000-000000000501', 'madrid-es',"
+                + " '00000000-0000-0000-0000-000000000101', 'Madrid', 40.416800, -3.703800),"
+                + " ('00000000-0000-0000-0000-000000000502', 'madrid-alt',"
+                + " '00000000-0000-0000-0000-000000000101', 'Madrid alt',"
+                + " 40.416840, -3.703840)");
+
+        assertThatThrownBy(
+                () -> Flyway.configure().dataSource(url, user, password).load().migrate())
+            .isInstanceOf(FlywayException.class);
+
+        try (ResultSet rows = statement.executeQuery("SELECT COUNT(*) FROM city")) {
+          rows.next();
+          assertThat(rows.getLong(1)).isEqualTo(2);
+        }
+        try (ResultSet version =
+            statement.executeQuery(
+                "SELECT version FROM flyway_schema_history WHERE success = true"
+                    + " ORDER BY installed_rank DESC LIMIT 1")) {
+          version.next();
+          assertThat(version.getString(1)).isEqualTo("13");
+        }
       }
     }
   }
