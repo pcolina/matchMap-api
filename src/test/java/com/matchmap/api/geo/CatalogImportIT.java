@@ -144,9 +144,7 @@ class CatalogImportIT {
         importService.importCatalog(
             new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, citiesWithDuplicatePosition));
 
-    assertThat(result.errors())
-        .extracting(CatalogImportError::line)
-        .containsExactly(3);
+    assertThat(result.errors()).extracting(CatalogImportError::line).containsExactly(3);
     assertThat(result.errors().get(0).reason()).isEqualTo("position is repeated in the file");
     assertThat(count("country")).isZero();
     assertThat(count("city")).isZero();
