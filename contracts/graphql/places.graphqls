@@ -57,6 +57,9 @@ type CatalogImportResult {
 }
 
 extend type Mutation {
+  """
+  Imports the catalog. A city is matched by its position: latitude and longitude, each rounded to 4 decimal places. A row whose position is already stored updates that city; any other position creates a city. The city key is not used for matching.
+  """
   importCatalog(input: CatalogImportInput!): CatalogImportResult!
   createCountry(code: String!, name: String!): Country!
   createCity(countryId: ID!, cityKey: String!, name: String!, latitude: Float!, longitude: Float!): City!

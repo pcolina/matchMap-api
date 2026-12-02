@@ -2,6 +2,7 @@ package com.matchmap.api.geo;
 
 import com.matchmap.api.account.RequiresAdministration;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -109,6 +110,7 @@ class CatalogImportService {
       String text, Set<String> countryCodes, List<CatalogImportError> errors) {
     List<CityRow> result = new ArrayList<>();
     Set<String> seen = new HashSet<>();
+    Set<String> seenPositions = new HashSet<>();
     for (CsvParser.Row row : rows("cities", text, CITY_HEADER, errors)) {
       String key = row.fields().get(0);
       String countryCode = row.fields().get(1);
@@ -128,6 +130,8 @@ class CatalogImportService {
         problem = "longitude must be a number from -180 to 180 with at most 6 decimals";
       } else if (!seen.add(key)) {
         problem = "city_key is repeated in the file";
+      } else if (!seenPositions.add(positionOf(latitude, longitude))) {
+        problem = "position is repeated in the file";
       } else {
         result.add(new CityRow(key, countryCode, name, latitude, longitude));
         continue;
@@ -157,6 +161,12 @@ class CatalogImportService {
       }
     }
     return result;
+  }
+
+  private static String positionOf(BigDecimal latitude, BigDecimal longitude) {
+    return latitude.setScale(4, RoundingMode.HALF_UP).toPlainString()
+        + ","
+        + longitude.setScale(4, RoundingMode.HALF_UP).toPlainString();
   }
 
   private static BigDecimal coordinate(String value, int limit) {
@@ -201,7 +211,7 @@ class CatalogImportService {
     jdbcTemplate.batchUpdate(
         "INSERT INTO city (id, city_key, country_id, name, latitude, longitude)"
             + " SELECT gen_random_uuid(), ?, id, ?, ?, ? FROM country WHERE code = ?"
-            + " ON CONFLICT (city_key) DO UPDATE SET country_id = EXCLUDED.country_id,"
+            + " ON CONFLICT (position_key) DO UPDATE SET country_id = EXCLUDED.country_id,"
             + " name = EXCLUDED.name, latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude",
         cities.stream()
             .map(

@@ -76,6 +76,83 @@ class CatalogImportIT {
   }
 
   @Test
+  @DisplayName("Row with a known position updates the stored city")
+  void rowAtAKnownPositionUpdatesTheStoredCity() {
+    signInAs(insertAccount("ADMIN"));
+    importService.importCatalog(new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, CITIES));
+    String citiesWithFifthDecimal =
+        """
+        city_key,country_code,name,latitude,longitude
+        madrid-capital,ES,Madrid city,40.41683,-3.70379
+        fr-paris,FR,Paris,48.8566,2.3522
+        """;
+
+    CatalogImportResult result =
+        importService.importCatalog(
+            new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, citiesWithFifthDecimal));
+
+    assertThat(result.errors()).isEmpty();
+    assertThat(count("city")).isEqualTo(2);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT name FROM city WHERE city_key = 'es-madrid'", String.class))
+        .isEqualTo("Madrid city");
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM city WHERE city_key = 'madrid-capital'", Long.class))
+        .isZero();
+  }
+
+  @Test
+  @DisplayName("Row with a new position creates a city")
+  void rowAtANewPositionCreatesACity() {
+    signInAs(insertAccount("ADMIN"));
+    importService.importCatalog(new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, CITIES));
+    String citiesWithBarcelona =
+        """
+        city_key,country_code,name,latitude,longitude
+        es-madrid,ES,Madrid,40.4168,-3.7038
+        fr-paris,FR,Paris,48.8566,2.3522
+        es-barcelona,ES,Barcelona,41.3874,2.1686
+        """;
+
+    CatalogImportResult result =
+        importService.importCatalog(
+            new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, citiesWithBarcelona));
+
+    assertThat(result.errors()).isEmpty();
+    assertThat(count("city")).isEqualTo(3);
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM city WHERE city_key = 'es-barcelona'", Long.class))
+        .isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("Two rows with the same position in one file reject the file")
+  void twoRowsAtTheSamePositionInOneFileWriteNothing() {
+    signInAs(insertAccount("ADMIN"));
+    String citiesWithDuplicatePosition =
+        """
+        city_key,country_code,name,latitude,longitude
+        es-madrid,ES,Madrid,40.4168,-3.7038
+        es-madrid-alt,ES,Madrid alt,40.41684,-3.70384
+        fr-paris,FR,Paris,48.8566,2.3522
+        """;
+
+    CatalogImportResult result =
+        importService.importCatalog(
+            new CatalogImportInput(COUNTRIES, COUNTRY_NAMES, citiesWithDuplicatePosition));
+
+    assertThat(result.errors())
+        .extracting(CatalogImportError::line)
+        .containsExactly(3);
+    assertThat(result.errors().get(0).reason()).isEqualTo("position is repeated in the file");
+    assertThat(count("country")).isZero();
+    assertThat(count("city")).isZero();
+  }
+
+  @Test
   @DisplayName("Invalid row rejects the whole file")
   void invalidRowWritesNothingAndReportsItsLine() {
     signInAs(insertAccount("ADMIN"));
