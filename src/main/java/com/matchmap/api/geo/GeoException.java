@@ -13,14 +13,6 @@ class GeoException extends RuntimeException {
     this.field = field;
   }
 
-  static GeoException cityNotFound() {
-    return new GeoException("VALIDATION_FAILED", "cityId", "City does not exist");
-  }
-
-  static GeoException cityRetired() {
-    return new GeoException("VALIDATION_FAILED", "cityId", "City is retired");
-  }
-
   static GeoException invalidCityId() {
     return new GeoException("VALIDATION_FAILED", "cityId", "Invalid city id");
   }

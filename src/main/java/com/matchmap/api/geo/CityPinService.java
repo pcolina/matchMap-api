@@ -24,18 +24,6 @@ class CityPinService {
     this.pins = pins;
   }
 
-  CityPin setPin(UUID userId, UUID cityId, PinStatus status) {
-    Boolean active = pins.cityActive(cityId);
-    if (active == null) {
-      throw GeoException.cityNotFound();
-    }
-    if (!active) {
-      throw GeoException.cityRetired();
-    }
-    pins.upsert(userId, cityId, status, null, null);
-    return new CityPin(pins.findCity(cityId), status, null, null);
-  }
-
   @Transactional
   List<CityPin> setPins(UUID userId, List<CityPinRequest> items) {
     if (items.isEmpty()) {

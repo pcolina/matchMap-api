@@ -33,9 +33,6 @@ class PinOperationsIT {
   private static final String GRANADA = "00000000-0000-0000-0000-000000000802";
   private static final String RETIRED = "00000000-0000-0000-0000-000000000803";
   private static final String UNKNOWN = "00000000-0000-0000-0000-000000000999";
-  private static final String SET_PIN =
-      "mutation($cityId: ID!, $status: PinStatus!) { setCityPin(cityId: $cityId, status: $status)"
-          + " { status city { name } } }";
   private static final String SEVILLA = "00000000-0000-0000-0000-000000000804";
   private static final String SET_PINS =
       "mutation($pins: [CityPinInput!]!) { setCityPins(pins: $pins) { status startDate endDate"
@@ -86,10 +83,10 @@ class PinOperationsIT {
   void pinningACityAsVisitedStoresOneVisitedPin() throws Exception {
     String token = newUser();
 
-    var response = graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), token);
+    var response = graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), token);
 
     assertThat(response).bodyJson().doesNotHavePath("$.errors");
-    assertThat(data(response).at("/setCityPin/status").asString()).isEqualTo("VISITED");
+    assertThat(data(response).at("/setCityPins/0/status").asString()).isEqualTo("VISITED");
     assertThat(pinCount(MADRID)).isEqualTo(1);
     assertThat(pinStatus(MADRID)).isEqualTo("VISITED");
   }
@@ -98,9 +95,9 @@ class PinOperationsIT {
   @DisplayName("Pinning again replaces the status")
   void pinningAgainReplacesTheStatusAndKeepsOneRow() throws Exception {
     String token = newUser();
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "WANT_TO_GO"), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "WANT_TO_GO"))), token);
 
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "LIVED"), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "LIVED"))), token);
 
     assertThat(pinCount(MADRID)).isEqualTo(1);
     assertThat(pinStatus(MADRID)).isEqualTo("LIVED");
@@ -111,7 +108,7 @@ class PinOperationsIT {
   void pinsAreNotSharedBetweenUsers() throws Exception {
     String ana = newUser();
     String bob = newUser();
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), ana);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), ana);
 
     var response = graphql(CITY_PINS, null, bob);
 
@@ -121,7 +118,7 @@ class PinOperationsIT {
   @Test
   @DisplayName("Pin without a token is rejected")
   void pinWithoutATokenIsRejectedAsUnauthorized() throws Exception {
-    var response = graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), null);
+    var response = graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), null);
 
     assertThat(response)
         .bodyJson()
@@ -131,31 +128,13 @@ class PinOperationsIT {
   }
 
   @Test
-  @DisplayName("Pin of a city that does not exist is rejected")
-  void pinOfACityThatDoesNotExistIsRejected() throws Exception {
-    String token = newUser();
-
-    var response = graphql(SET_PIN, Map.of("cityId", UNKNOWN, "status", "VISITED"), token);
-
-    assertThat(response)
-        .bodyJson()
-        .extractingPath("$.errors[0].extensions.code")
-        .isEqualTo("VALIDATION_FAILED");
-    assertThat(response)
-        .bodyJson()
-        .extractingPath("$.errors[0].extensions.field")
-        .isEqualTo("cityId");
-    assertThat(pinCount(UNKNOWN)).isZero();
-  }
-
-  @Test
   @DisplayName("Unknown status is rejected")
   void unknownStatusIsRejectedAndNothingIsStored() throws Exception {
     String token = newUser();
 
     var response =
         graphql(
-            "mutation { setCityPin(cityId: \"" + MADRID + "\", status: PREMIUM) { status } }",
+            "mutation { setCityPins(pins: [{cityId: \"" + MADRID + "\", status: PREMIUM}]) { status } }",
             null,
             token);
 
@@ -167,7 +146,7 @@ class PinOperationsIT {
   @DisplayName("Remove an existing pin")
   void removingAnExistingPinDeletesIt() throws Exception {
     String token = newUser();
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), token);
 
     var response = graphql(REMOVE_PIN, Map.of("cityId", MADRID), token);
 
@@ -179,7 +158,7 @@ class PinOperationsIT {
   @DisplayName("Remove a city without a pin")
   void removingACityWithoutAPinLeavesThePinsUnchanged() throws Exception {
     String token = newUser();
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), token);
 
     graphql(REMOVE_PIN, Map.of("cityId", GRANADA), token);
 
@@ -192,7 +171,7 @@ class PinOperationsIT {
   void pinOfARetiredCityIsRejectedAndWritesNothing() throws Exception {
     String token = newUser();
 
-    var response = graphql(SET_PIN, Map.of("cityId", RETIRED, "status", "VISITED"), token);
+    var response = graphql(SET_PINS, Map.of("pins", List.of(pin(RETIRED, "VISITED"))), token);
 
     assertThat(response).bodyJson().hasPath("$.errors");
     assertThat(pinCount(RETIRED)).isZero();
@@ -202,8 +181,8 @@ class PinOperationsIT {
   @DisplayName("Read own pins")
   void cityPinsReturnsOwnPinsWithTheirStatuses() throws Exception {
     String token = newUser();
-    graphql(SET_PIN, Map.of("cityId", MADRID, "status", "VISITED"), token);
-    graphql(SET_PIN, Map.of("cityId", GRANADA, "status", "WANT_TO_GO"), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "VISITED"))), token);
+    graphql(SET_PINS, Map.of("pins", List.of(pin(GRANADA, "WANT_TO_GO"))), token);
 
     var response = graphql(CITY_PINS, null, token);
 
@@ -308,7 +287,7 @@ class PinOperationsIT {
   }
 
   @Test
-  @DisplayName("Pin of a city that does not exist in a list is rejected")
+  @DisplayName("Pin of a city that does not exist is rejected")
   void pinOfACityThatDoesNotExistInAListIsRejected() throws Exception {
     String token = newUser();
 

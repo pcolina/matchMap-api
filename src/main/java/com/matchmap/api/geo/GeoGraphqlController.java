@@ -95,12 +95,6 @@ class GeoGraphqlController {
 
   @MutationMapping
   @PreAuthorize("@accessRules.user(authentication)")
-  CityPin setCityPin(Principal principal, @Argument String cityId, @Argument PinStatus status) {
-    return pins.setPin(userId(principal), cityId(cityId), status);
-  }
-
-  @MutationMapping
-  @PreAuthorize("@accessRules.user(authentication)")
   boolean removeCityPin(Principal principal, @Argument String cityId) {
     return pins.removePin(userId(principal), cityId(cityId));
   }

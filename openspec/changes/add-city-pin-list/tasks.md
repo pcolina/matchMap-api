@@ -44,9 +44,9 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 ## 6. Remove the single-city mutation
 
 - [x] 6.1 Write the failing test that `setCityPin` is no longer part of the schema or the controller. Run it and show it failing.
-- [ ] 6.2 Remove `setCityPin` from the controller and the service and delete the tests that called it, keeping their scenarios covered by the list tests above. Make 6.1 pass.
+- [x] 6.2 Remove `setCityPin` from the controller and the service and delete the tests that called it, keeping their scenarios covered by the list tests above. Make 6.1 pass.
 
 ## 7. Checks
 
-- [ ] 7.1 Confirm that the scenarios "Pin without a token is rejected", "Pins are not shared between users", "Remove an existing pin", "Read own pins" and "Country status is derived from its cities" still pass, and that each is named in its test class.
+- [x] 7.1 Confirm that the scenarios "Pin without a token is rejected", "Pins are not shared between users", "Remove an existing pin", "Read own pins" and "Country status is derived from its cities" still pass, and that each is named in its test class.
 - [ ] 7.2 Run the full check and paste the summary in the PR description.
