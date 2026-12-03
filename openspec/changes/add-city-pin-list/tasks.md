@@ -37,13 +37,13 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 5. Replacement and reads
 
-- [ ] 5.1 Write the failing test for scenario "Pinning again replaces the visit period": one pin is replaced by a new status and no dates. Run it and show it failing.
-- [ ] 5.2 Write the failing test for `cityPins`: a pin stored with dates is returned with those dates, and a pin stored before V15 is returned with `null` dates. Run it and show it failing.
-- [ ] 5.3 Make 5.1 and 5.2 pass, keeping the replacement semantics of design D6.
+- [x] 5.1 Write the failing test for scenario "Pinning again replaces the visit period": one pin is replaced by a new status and no dates. Run it and show it failing.
+- [x] 5.2 Write the failing test for `cityPins`: a pin stored with dates is returned with those dates, and a pin stored before V15 is returned with `null` dates. Run it and show it failing.
+- [x] 5.3 Make 5.1 and 5.2 pass, keeping the replacement semantics of design D6.
 
 ## 6. Remove the single-city mutation
 
-- [ ] 6.1 Write the failing test that `setCityPin` is no longer part of the schema or the controller. Run it and show it failing.
+- [x] 6.1 Write the failing test that `setCityPin` is no longer part of the schema or the controller. Run it and show it failing.
 - [ ] 6.2 Remove `setCityPin` from the controller and the service and delete the tests that called it, keeping their scenarios covered by the list tests above. Make 6.1 pass.
 
 ## 7. Checks

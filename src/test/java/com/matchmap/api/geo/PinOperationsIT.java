@@ -43,6 +43,8 @@ class PinOperationsIT {
   private static final String REMOVE_PIN =
       "mutation($cityId: ID!) { removeCityPin(cityId: $cityId) }";
   private static final String CITY_PINS = "{ cityPins { status city { name } } }";
+  private static final String CITY_PINS_WITH_DATES =
+      "{ cityPins { status startDate endDate city { name } } }";
 
   @Autowired MockMvcTester mockMvc;
 
@@ -468,6 +470,61 @@ class PinOperationsIT {
         .extractingPath("$.errors[0].extensions.field")
         .isEqualTo("pins[0].startDate");
     assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Pinning again replaces the visit period")
+  void pinningAgainReplacesTheVisitPeriod() throws Exception {
+    String token = newUser();
+    graphql(
+        SET_PINS, Map.of("pins", List.of(datedPin(MADRID, "VISITED", "2026-05-01", null))), token);
+
+    var response = graphql(SET_PINS, Map.of("pins", List.of(pin(MADRID, "LIVED"))), token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(pinCount(MADRID)).isEqualTo(1);
+    assertThat(pinStatus(MADRID)).isEqualTo("LIVED");
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM user_city_pin WHERE city_id = ?::uuid"
+                    + " AND start_date IS NULL AND end_date IS NULL",
+                Integer.class,
+                MADRID))
+        .isEqualTo(1);
+  }
+
+  @Test
+  @DisplayName("cityPins returns the stored dates")
+  void cityPinsReturnsTheStoredDates() throws Exception {
+    String token = newUser();
+    graphql(
+        SET_PINS,
+        Map.of("pins", List.of(datedPin(MADRID, "VISITED", "2026-05-01", "2026-05-10"))),
+        token);
+
+    var response = graphql(CITY_PINS_WITH_DATES, null, token);
+
+    assertThat(data(response).at("/cityPins/0/startDate").asString()).isEqualTo("2026-05-01");
+    assertThat(data(response).at("/cityPins/0/endDate").asString()).isEqualTo("2026-05-10");
+  }
+
+  @Test
+  @DisplayName("cityPins returns null dates for a pin stored before the visit period")
+  void cityPinsReturnsNullDatesForAPinStoredBeforeTheVisitPeriod() throws Exception {
+    String token = newUser();
+    String userId =
+        jdbcTemplate.queryForObject(
+            "SELECT id::text FROM user_account ORDER BY created_at DESC LIMIT 1", String.class);
+    jdbcTemplate.update(
+        "INSERT INTO user_city_pin (user_id, city_id, status, created_at, updated_at)"
+            + " VALUES (?::uuid, ?::uuid, 'VISITED', now(), now())",
+        userId,
+        MADRID);
+
+    var response = graphql(CITY_PINS_WITH_DATES, null, token);
+
+    assertThat(data(response).at("/cityPins/0/startDate").isNull()).isTrue();
+    assertThat(data(response).at("/cityPins/0/endDate").isNull()).isTrue();
   }
 
   private static Map<String, Object> pin(String cityId, String status) {
