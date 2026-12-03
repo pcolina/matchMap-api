@@ -46,6 +46,8 @@ Only after all checks pass does it upsert each item. Any failure throws before a
 
 **D8. `CityPin` exposes the dates.** `CityPin` gets `startDate: String` and `endDate: String`, both nullable, and `cityPins` returns them. Because `CityPin` is a record, `startDate` and `endDate` are added to it. Existing pins created before V15 read as `null` dates.
 
+**D9. Field path for an invalid status in a list.** GraphQL validates an enum value before any resolver runs. For `setCityPins`, an invalid `status` produces a validation error with no `extensions.field`; its path (`pins[i].status`) appears only in the message text. A `WebGraphQlInterceptor` (new component, `geo` package) reads the errors of the response and, for each validation error whose message names an argument `pins[<index>].status`, adds `extensions.field = "pins[<index>].status"` and `extensions.code = "VALIDATION_FAILED"`. No other error is changed. The contract and the spec do not change. Alternatives rejected: changing the spec to drop the field, because the client needs the position to mark the row; making `status` a `String` in the contract, because it removes the enum type from the schema. This is the only new component in this change and adds no dependency.
+
 ## Risks / Trade-offs
 
 - **Breaking client change.** Web and mobile call `setCityPin` today. They must move to `setCityPins`, and the proposal marks this as **BREAKING**. Mitigation: the change is announced in the contract description and in the PR.
