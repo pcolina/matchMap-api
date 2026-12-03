@@ -4,6 +4,7 @@ import static com.matchmap.api.support.GraphqlRequests.uniqueSuffix;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.matchmap.api.TestcontainersConfiguration;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +35,9 @@ class PinOperationsIT {
   private static final String SET_PIN =
       "mutation($cityId: ID!, $status: PinStatus!) { setCityPin(cityId: $cityId, status: $status)"
           + " { status city { name } } }";
+  private static final String SEVILLA = "00000000-0000-0000-0000-000000000804";
+  private static final String SET_PINS =
+      "mutation($pins: [CityPinInput!]!) { setCityPins(pins: $pins) { status city { name } } }";
   private static final String REMOVE_PIN =
       "mutation($cityId: ID!) { removeCityPin(cityId: $cityId) }";
   private static final String CITY_PINS = "{ cityPins { status city { name } } }";
@@ -60,7 +64,11 @@ class PinOperationsIT {
             + " ('"
             + GRANADA
             + "', 'es-granada', '00000000-0000-0000-0000-000000000800',"
-            + " 'Granada', 37.176400, -3.598600)");
+            + " 'Granada', 37.176400, -3.598600),"
+            + " ('"
+            + SEVILLA
+            + "', 'es-sevilla', '00000000-0000-0000-0000-000000000800',"
+            + " 'Sevilla', 37.389100, -5.984500)");
     jdbcTemplate.update(
         "INSERT INTO city (id, city_key, country_id, name, latitude, longitude, active) VALUES"
             + " ('"
@@ -217,6 +225,130 @@ class PinOperationsIT {
         .bodyJson()
         .extractingPath("$.errors[0].extensions.classification")
         .isEqualTo("UNAUTHORIZED");
+  }
+
+  @Test
+  @DisplayName("Several cities in one call keep their own status")
+  void severalCitiesInOneCallKeepTheirOwnStatus() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of(
+                "pins",
+                List.of(
+                    pin(MADRID, "VISITED"), pin(GRANADA, "LIVED"), pin(SEVILLA, "WANT_TO_GO"))),
+            token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(pinStatus(MADRID)).isEqualTo("VISITED");
+    assertThat(pinStatus(GRANADA)).isEqualTo("LIVED");
+    assertThat(pinStatus(SEVILLA)).isEqualTo("WANT_TO_GO");
+  }
+
+  @Test
+  @DisplayName("One invalid item rejects the whole list")
+  void oneInvalidItemRejectsTheWholeList() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of(
+                "pins",
+                List.of(
+                    pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(RETIRED, "VISITED"))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[2].cityId");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Empty list is rejected")
+  void emptyListIsRejected() throws Exception {
+    String token = newUser();
+
+    var response = graphql(SET_PINS, Map.of("pins", List.of()), token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Repeated city in one list is rejected")
+  void repeatedCityInOneListIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of(
+                "pins",
+                List.of(
+                    pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(MADRID, "LIVED"))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[2].cityId");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Pin of a city that does not exist in a list is rejected")
+  void pinOfACityThatDoesNotExistInAListIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(pin(MADRID, "VISITED"), pin(UNKNOWN, "VISITED"))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[1].cityId");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Large list is accepted")
+  void largeListOfDistinctCitiesIsAccepted() throws Exception {
+    jdbcTemplate.update(
+        "INSERT INTO city (id, city_key, country_id, name, latitude, longitude)"
+            + " SELECT gen_random_uuid(), 'bulk-' || g, '00000000-0000-0000-0000-000000000800',"
+            + " 'Bulk ' || g, 20 + g * 0.01, 20 + g * 0.01 FROM generate_series(1, 500) g");
+    List<String> cityIds =
+        jdbcTemplate.queryForList(
+            "SELECT id::text FROM city WHERE city_key LIKE 'bulk-%'", String.class);
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", cityIds.stream().map(id -> pin(id, "VISITED")).toList()),
+            token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(totalPinCount()).isEqualTo(500);
+  }
+
+  private static Map<String, Object> pin(String cityId, String status) {
+    return Map.of("cityId", cityId, "status", status);
+  }
+
+  private int totalPinCount() {
+    return jdbcTemplate.queryForObject("SELECT count(*) FROM user_city_pin", Integer.class);
   }
 
   private String newUser() throws Exception {
