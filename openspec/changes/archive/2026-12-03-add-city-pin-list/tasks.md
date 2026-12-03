@@ -49,4 +49,4 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 ## 7. Checks
 
 - [x] 7.1 Confirm that the scenarios "Pin without a token is rejected", "Pins are not shared between users", "Remove an existing pin", "Read own pins" and "Country status is derived from its cities" still pass, and that each is named in its test class.
-- [ ] 7.2 Run the full check and paste the summary in the PR description.
+- [x] 7.2 Run the full check and paste the summary in the PR description.
