@@ -89,19 +89,19 @@ class PlacesSchemaIT {
         .bodyJson()
         .extractingPath("$.data.__type.fields[*].name")
         .asInstanceOf(InstanceOfAssertFactories.LIST)
-        .contains("setCityPin", "removeCityPin");
+        .contains("setCityPins", "removeCityPin");
   }
 
   @Test
-  void setCityPinTakesCityIdAndStatus() {
+  void setCityPinsTakesAListOfPins() {
     var response = query("{ __type(name: \"Mutation\") { fields { name args { name } } } }");
 
     assertThat(response).bodyJson().doesNotHavePath("$.errors");
     assertThat(response)
         .bodyJson()
-        .extractingPath("$.data.__type.fields[?(@.name=='setCityPin')].args[*].name")
+        .extractingPath("$.data.__type.fields[?(@.name=='setCityPins')].args[*].name")
         .asInstanceOf(InstanceOfAssertFactories.LIST)
-        .containsExactlyInAnyOrder("cityId", "status");
+        .containsExactlyInAnyOrder("pins");
   }
 
   private MvcTestResult query(String graphql) {

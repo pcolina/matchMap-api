@@ -82,6 +82,64 @@ class UserCityPinMigrationIT {
     }
   }
 
+  @Test
+  void wantToGoPinWithStartDateIsRejected() throws Exception {
+    try (PostgreSQLContainer postgres =
+        new PostgreSQLContainer(TestcontainersConfiguration.POSTGIS_IMAGE)) {
+      postgres.start();
+      String url = postgres.getJdbcUrl();
+      String user = postgres.getUsername();
+      String password = postgres.getPassword();
+      Flyway.configure().dataSource(url, user, password).load().migrate();
+
+      try (Connection connection = DriverManager.getConnection(url, user, password);
+          Statement statement = connection.createStatement()) {
+        insertCatalogAndAccount(statement);
+
+        assertThatThrownBy(
+                () ->
+                    statement.executeUpdate(
+                        "INSERT INTO user_city_pin (user_id, city_id, status, created_at,"
+                            + " updated_at, start_date) VALUES ('"
+                            + USER
+                            + "', '"
+                            + CITY
+                            + "', 'WANT_TO_GO', now(), now(), '2026-06-01')"))
+            .isInstanceOf(SQLException.class)
+            .hasMessageContaining("ck_user_city_pin_wanted_no_dates");
+      }
+    }
+  }
+
+  @Test
+  void endDateBeforeStartDateIsRejected() throws Exception {
+    try (PostgreSQLContainer postgres =
+        new PostgreSQLContainer(TestcontainersConfiguration.POSTGIS_IMAGE)) {
+      postgres.start();
+      String url = postgres.getJdbcUrl();
+      String user = postgres.getUsername();
+      String password = postgres.getPassword();
+      Flyway.configure().dataSource(url, user, password).load().migrate();
+
+      try (Connection connection = DriverManager.getConnection(url, user, password);
+          Statement statement = connection.createStatement()) {
+        insertCatalogAndAccount(statement);
+
+        assertThatThrownBy(
+                () ->
+                    statement.executeUpdate(
+                        "INSERT INTO user_city_pin (user_id, city_id, status, created_at,"
+                            + " updated_at, start_date, end_date) VALUES ('"
+                            + USER
+                            + "', '"
+                            + CITY
+                            + "', 'VISITED', now(), now(), '2026-05-10', '2026-05-01')"))
+            .isInstanceOf(SQLException.class)
+            .hasMessageContaining("ck_user_city_pin_dates_order");
+      }
+    }
+  }
+
   private static void insertCatalogAndAccount(Statement statement) throws SQLException {
     statement.executeUpdate(
         "INSERT INTO country (id, code, name) VALUES ('" + COUNTRY + "', 'ES', 'Spain')");
