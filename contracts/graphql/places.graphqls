@@ -18,6 +18,15 @@ type City {
 type CityPin {
   city: City!
   status: PinStatus!
+  startDate: String
+  endDate: String
+}
+
+input CityPinInput {
+  cityId: ID!
+  status: PinStatus!
+  startDate: String
+  endDate: String
 }
 
 enum PinStatus {
@@ -32,7 +41,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  setCityPin(cityId: ID!, status: PinStatus!): CityPin!
+  setCityPins(pins: [CityPinInput!]!): [CityPin!]!
   removeCityPin(cityId: ID!): Boolean!
 }
 

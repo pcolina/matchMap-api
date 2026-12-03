@@ -2,6 +2,7 @@ package com.matchmap.api.geo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import graphql.language.AstPrinter;
 import graphql.language.FieldDefinition;
 import graphql.language.InputObjectTypeDefinition;
 import graphql.language.InputValueDefinition;
@@ -32,9 +33,9 @@ class PlacesContractTest {
     assertThat(setCityPins.getInputValueDefinitions())
         .extracting(InputValueDefinition::getName)
         .containsExactly("pins");
-    assertThat(setCityPins.getInputValueDefinitions().getFirst().getType().toString())
+    assertThat(AstPrinter.printAst(setCityPins.getInputValueDefinitions().getFirst().getType()))
         .isEqualTo("[CityPinInput!]!");
-    assertThat(setCityPins.getType().toString()).isEqualTo("[CityPin!]!");
+    assertThat(AstPrinter.printAst(setCityPins.getType())).isEqualTo("[CityPin!]!");
   }
 
   @Test
@@ -51,7 +52,7 @@ class PlacesContractTest {
     Map<String, String> fields = new TreeMap<>();
     for (InputValueDefinition field :
         ((InputObjectTypeDefinition) definition).getInputValueDefinitions()) {
-      fields.put(field.getName(), field.getType().toString());
+      fields.put(field.getName(), AstPrinter.printAst(field.getType()));
     }
     assertThat(fields)
         .containsExactlyInAnyOrderEntriesOf(
@@ -67,8 +68,8 @@ class PlacesContractTest {
     Map<String, FieldDefinition> cityPin = fieldsOf(loadContract(), "CityPin");
 
     assertThat(cityPin).containsKeys("city", "status", "startDate", "endDate");
-    assertThat(cityPin.get("startDate").getType().toString()).isEqualTo("String");
-    assertThat(cityPin.get("endDate").getType().toString()).isEqualTo("String");
+    assertThat(AstPrinter.printAst(cityPin.get("startDate").getType())).isEqualTo("String");
+    assertThat(AstPrinter.printAst(cityPin.get("endDate").getType())).isEqualTo("String");
   }
 
   private TypeDefinitionRegistry loadContract() throws IOException {

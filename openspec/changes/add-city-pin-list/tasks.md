@@ -5,7 +5,7 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 ## 1. Contract
 
 - [x] 1.1 Write the failing schema test in `contracts/graphql` loading: the schema defines `setCityPins(pins: [CityPinInput!]!): [CityPin!]!`, `CityPinInput` with `cityId`, `status`, `startDate` and `endDate`, `CityPin` with `startDate` and `endDate`, and no `setCityPin`. Run it and show it failing.
-- [ ] 1.2 Replace `setCityPin` in `contracts/graphql/places.graphqls` with `setCityPins`, add `CityPinInput`, and add `startDate` and `endDate` to `CityPin`. Make 1.1 pass.
+- [x] 1.2 Replace `setCityPin` in `contracts/graphql/places.graphqls` with `setCityPins`, add `CityPinInput`, and add `startDate` and `endDate` to `CityPin`. Make 1.1 pass.
 
 ## 2. Database
 
