@@ -140,7 +140,10 @@ class PinOperationsIT {
             null,
             token);
 
-    assertThat(response).bodyJson().hasPath("$.errors");
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[0].status");
     assertThat(pinCount(MADRID)).isZero();
   }
 

@@ -20,7 +20,7 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 - [x] 3.3 Write the failing test for scenario "Empty list is rejected": the error has `extensions.field` `pins` and nothing is stored. Run it and show it failing.
 - [x] 3.4 Write the failing test for scenario "Repeated city in one list is rejected": the error has `extensions.field` `pins[2].cityId`. Run it and show it failing.
 - [x] 3.5 Write the failing test for scenario "Pin of a city that does not exist is rejected": the error has `extensions.field` `pins[1].cityId`. Run it and show it failing.
-- [ ] 3.6 Write the failing test for scenario "Unknown status is rejected": the error has `extensions.field` `pins[0].status`. Run it and show it failing. Before writing it, check how Spring for GraphQL reports an invalid enum value in an input list; if it cannot give the field path, stop and ask, because the spec requires it.
+- [x] 3.6 Write the failing test for scenario "Unknown status is rejected": the error has `extensions.field` `pins[0].status`. Run it and show it failing. Before writing it, check how Spring for GraphQL reports an invalid enum value in an input list; if it cannot give the field path, stop and ask, because the spec requires it.
 - [x] 3.7 Write the failing test for scenario "Large list is accepted": 500 distinct cities as `VISITED` store 500 pins. Run it and show it failing.
 - [x] 3.8 Implement `CityPinService.setPins` and the `setCityPins` mutation with the validation order of design D4 and the index in `GeoException` of design D5, in one transaction. Make 3.1 to 3.7 pass.
 
