@@ -38,8 +38,7 @@ class CityPinRepository {
         cityId);
   }
 
-  void upsert(
-      UUID userId, UUID cityId, PinStatus status, LocalDate startDate, LocalDate endDate) {
+  void upsert(UUID userId, UUID cityId, PinStatus status, LocalDate startDate, LocalDate endDate) {
     jdbcTemplate.update(
         "INSERT INTO user_city_pin (user_id, city_id, status, start_date, end_date,"
             + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, now(), now())"

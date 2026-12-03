@@ -134,7 +134,9 @@ class PinOperationsIT {
 
     var response =
         graphql(
-            "mutation { setCityPins(pins: [{cityId: \"" + MADRID + "\", status: PREMIUM}]) { status } }",
+            "mutation { setCityPins(pins: [{cityId: \""
+                + MADRID
+                + "\", status: PREMIUM}]) { status } }",
             null,
             token);
 
@@ -220,8 +222,7 @@ class PinOperationsIT {
             SET_PINS,
             Map.of(
                 "pins",
-                List.of(
-                    pin(MADRID, "VISITED"), pin(GRANADA, "LIVED"), pin(SEVILLA, "WANT_TO_GO"))),
+                List.of(pin(MADRID, "VISITED"), pin(GRANADA, "LIVED"), pin(SEVILLA, "WANT_TO_GO"))),
             token);
 
     assertThat(response).bodyJson().doesNotHavePath("$.errors");
@@ -240,8 +241,7 @@ class PinOperationsIT {
             SET_PINS,
             Map.of(
                 "pins",
-                List.of(
-                    pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(RETIRED, "VISITED"))),
+                List.of(pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(RETIRED, "VISITED"))),
             token);
 
     assertThat(response)
@@ -275,8 +275,7 @@ class PinOperationsIT {
             SET_PINS,
             Map.of(
                 "pins",
-                List.of(
-                    pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(MADRID, "LIVED"))),
+                List.of(pin(MADRID, "VISITED"), pin(GRANADA, "VISITED"), pin(MADRID, "LIVED"))),
             token);
 
     assertThat(response)
@@ -334,18 +333,17 @@ class PinOperationsIT {
     var response =
         graphql(
             SET_PINS,
-            Map.of(
-                "pins",
-                List.of(datedPin(MADRID, "VISITED", "2026-05-01", "2026-05-10"))),
+            Map.of("pins", List.of(datedPin(MADRID, "VISITED", "2026-05-01", "2026-05-10"))),
             token);
 
     assertThat(response).bodyJson().doesNotHavePath("$.errors");
     assertThat(data(response).at("/setCityPins/0/startDate").asString()).isEqualTo("2026-05-01");
     assertThat(data(response).at("/setCityPins/0/endDate").asString()).isEqualTo("2026-05-10");
-    assertThat(jdbcTemplate.queryForObject(
-            "SELECT start_date::text FROM user_city_pin WHERE city_id = ?::uuid",
-            String.class,
-            MADRID))
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT start_date::text FROM user_city_pin WHERE city_id = ?::uuid",
+                String.class,
+                MADRID))
         .isEqualTo("2026-05-01");
   }
 
@@ -371,8 +369,7 @@ class PinOperationsIT {
     String token = newUser();
 
     var response =
-        graphql(
-            SET_PINS, Map.of("pins", List.of(datedPin(MADRID, "VISITED", null, null))), token);
+        graphql(SET_PINS, Map.of("pins", List.of(datedPin(MADRID, "VISITED", null, null))), token);
 
     assertThat(response).bodyJson().doesNotHavePath("$.errors");
     assertThat(data(response).at("/setCityPins/0/startDate").isNull()).isTrue();
