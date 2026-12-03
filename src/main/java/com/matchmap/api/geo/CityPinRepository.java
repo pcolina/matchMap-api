@@ -1,5 +1,6 @@
 package com.matchmap.api.geo;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -37,15 +38,19 @@ class CityPinRepository {
         cityId);
   }
 
-  void upsert(UUID userId, UUID cityId, PinStatus status) {
+  void upsert(
+      UUID userId, UUID cityId, PinStatus status, LocalDate startDate, LocalDate endDate) {
     jdbcTemplate.update(
-        "INSERT INTO user_city_pin (user_id, city_id, status, created_at, updated_at)"
-            + " VALUES (?, ?, ?, now(), now())"
+        "INSERT INTO user_city_pin (user_id, city_id, status, start_date, end_date,"
+            + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, now(), now())"
             + " ON CONFLICT (user_id, city_id) DO UPDATE SET status = EXCLUDED.status,"
+            + " start_date = EXCLUDED.start_date, end_date = EXCLUDED.end_date,"
             + " updated_at = now()",
         userId,
         cityId,
-        status.name());
+        status.name(),
+        startDate,
+        endDate);
   }
 
   void delete(UUID userId, UUID cityId) {
@@ -86,7 +91,7 @@ class CityPinRepository {
 
   List<CityPin> findByUser(UUID userId) {
     return jdbcTemplate.query(
-        "SELECT p.status, c.id, c.name, c.latitude, c.longitude, co.code"
+        "SELECT p.status, p.start_date, p.end_date, c.id, c.name, c.latitude, c.longitude, co.code"
             + " FROM user_city_pin p JOIN city c ON c.id = p.city_id"
             + " JOIN country co ON co.id = c.country_id"
             + " WHERE p.user_id = ? ORDER BY c.name",
@@ -98,7 +103,13 @@ class CityPinRepository {
                     rs.getBigDecimal("latitude"),
                     rs.getBigDecimal("longitude"),
                     rs.getString("code")),
-                PinStatus.valueOf(rs.getString("status"))),
+                PinStatus.valueOf(rs.getString("status")),
+                dateOrNull(rs.getObject("start_date", LocalDate.class)),
+                dateOrNull(rs.getObject("end_date", LocalDate.class))),
         userId);
+  }
+
+  static String dateOrNull(LocalDate date) {
+    return date == null ? null : date.toString();
   }
 }
