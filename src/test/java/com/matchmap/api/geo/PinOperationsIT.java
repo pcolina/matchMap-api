@@ -4,6 +4,7 @@ import static com.matchmap.api.support.GraphqlRequests.uniqueSuffix;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.matchmap.api.TestcontainersConfiguration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +38,8 @@ class PinOperationsIT {
           + " { status city { name } } }";
   private static final String SEVILLA = "00000000-0000-0000-0000-000000000804";
   private static final String SET_PINS =
-      "mutation($pins: [CityPinInput!]!) { setCityPins(pins: $pins) { status city { name } } }";
+      "mutation($pins: [CityPinInput!]!) { setCityPins(pins: $pins) { status startDate endDate"
+          + " city { name } } }";
   private static final String REMOVE_PIN =
       "mutation($cityId: ID!) { removeCityPin(cityId: $cityId) }";
   private static final String CITY_PINS = "{ cityPins { status city { name } } }";
@@ -343,8 +345,143 @@ class PinOperationsIT {
     assertThat(totalPinCount()).isEqualTo(500);
   }
 
+  @Test
+  @DisplayName("Visited city with a start and an end date")
+  void visitedCityWithStartAndEndDateStoresAndReturnsBoth() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of(
+                "pins",
+                List.of(datedPin(MADRID, "VISITED", "2026-05-01", "2026-05-10"))),
+            token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(data(response).at("/setCityPins/0/startDate").asString()).isEqualTo("2026-05-01");
+    assertThat(data(response).at("/setCityPins/0/endDate").asString()).isEqualTo("2026-05-10");
+    assertThat(jdbcTemplate.queryForObject(
+            "SELECT start_date::text FROM user_city_pin WHERE city_id = ?::uuid",
+            String.class,
+            MADRID))
+        .isEqualTo("2026-05-01");
+  }
+
+  @Test
+  @DisplayName("Lived city with only a start date")
+  void livedCityWithOnlyAStartDateHasNoEndDate() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(datedPin(GRANADA, "LIVED", "2024-09-01", null))),
+            token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(data(response).at("/setCityPins/0/startDate").asString()).isEqualTo("2024-09-01");
+    assertThat(data(response).at("/setCityPins/0/endDate").isNull()).isTrue();
+  }
+
+  @Test
+  @DisplayName("Pin without dates returns null dates")
+  void pinWithoutDatesReturnsNullDates() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS, Map.of("pins", List.of(datedPin(MADRID, "VISITED", null, null))), token);
+
+    assertThat(response).bodyJson().doesNotHavePath("$.errors");
+    assertThat(data(response).at("/setCityPins/0/startDate").isNull()).isTrue();
+    assertThat(data(response).at("/setCityPins/0/endDate").isNull()).isTrue();
+  }
+
+  @Test
+  @DisplayName("Wanted city with a date is rejected")
+  void wantedCityWithADateIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(datedPin(MADRID, "WANT_TO_GO", "2026-06-01", null))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[0].startDate");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("End date before start date is rejected")
+  void endDateBeforeStartDateIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(datedPin(MADRID, "VISITED", "2026-05-10", "2026-05-01"))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[0].endDate");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Date that does not exist is rejected")
+  void dateThatDoesNotExistIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(datedPin(MADRID, "VISITED", "2026-02-30", null))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[0].startDate");
+    assertThat(totalPinCount()).isZero();
+  }
+
+  @Test
+  @DisplayName("Date in another format is rejected")
+  void dateInAnotherFormatIsRejected() throws Exception {
+    String token = newUser();
+
+    var response =
+        graphql(
+            SET_PINS,
+            Map.of("pins", List.of(datedPin(MADRID, "VISITED", "01/05/2026", null))),
+            token);
+
+    assertThat(response)
+        .bodyJson()
+        .extractingPath("$.errors[0].extensions.field")
+        .isEqualTo("pins[0].startDate");
+    assertThat(totalPinCount()).isZero();
+  }
+
   private static Map<String, Object> pin(String cityId, String status) {
     return Map.of("cityId", cityId, "status", status);
+  }
+
+  private static Map<String, Object> datedPin(
+      String cityId, String status, String startDate, String endDate) {
+    Map<String, Object> pin = new HashMap<>();
+    pin.put("cityId", cityId);
+    pin.put("status", status);
+    pin.put("startDate", startDate);
+    pin.put("endDate", endDate);
+    return pin;
   }
 
   private int totalPinCount() {

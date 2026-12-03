@@ -26,14 +26,14 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 4. Visit period
 
-- [ ] 4.1 Write the failing test for scenario "Visited city with a start and an end date": the dates are stored and returned. Run it and show it failing.
-- [ ] 4.2 Write the failing test for scenario "Lived city with only a start date": the pin has a start date and no end date. Run it and show it failing.
-- [ ] 4.3 Write the failing test for scenario "Pin without dates returns null dates": `startDate` and `endDate` are `null` in the response. Run it and show it failing.
-- [ ] 4.4 Write the failing test for scenario "Wanted city with a date is rejected": the error has `extensions.field` `pins[0].startDate`. Run it and show it failing.
-- [ ] 4.5 Write the failing test for scenario "End date before start date is rejected": the error has `extensions.field` `pins[0].endDate`. Run it and show it failing.
-- [ ] 4.6 Write the failing test for scenario "Date that does not exist is rejected": `2026-02-30` gives `extensions.field` `pins[0].startDate`. Run it and show it failing.
-- [ ] 4.7 Write the failing test for scenario "Date in another format is rejected": `01/05/2026` gives `extensions.field` `pins[0].startDate`. Run it and show it failing.
-- [ ] 4.8 Implement the date parsing in strict ISO form and the date rules of design D2 and D4, and return the dates in `CityPin`. Make 4.1 to 4.7 pass.
+- [x] 4.1 Write the failing test for scenario "Visited city with a start and an end date": the dates are stored and returned. Run it and show it failing.
+- [x] 4.2 Write the failing test for scenario "Lived city with only a start date": the pin has a start date and no end date. Run it and show it failing.
+- [x] 4.3 Write the failing test for scenario "Pin without dates returns null dates": `startDate` and `endDate` are `null` in the response. Run it and show it failing.
+- [x] 4.4 Write the failing test for scenario "Wanted city with a date is rejected": the error has `extensions.field` `pins[0].startDate`. Run it and show it failing.
+- [x] 4.5 Write the failing test for scenario "End date before start date is rejected": the error has `extensions.field` `pins[0].endDate`. Run it and show it failing.
+- [x] 4.6 Write the failing test for scenario "Date that does not exist is rejected": `2026-02-30` gives `extensions.field` `pins[0].startDate`. Run it and show it failing.
+- [x] 4.7 Write the failing test for scenario "Date in another format is rejected": `01/05/2026` gives `extensions.field` `pins[0].startDate`. Run it and show it failing.
+- [x] 4.8 Implement the date parsing in strict ISO form and the date rules of design D2 and D4, and return the dates in `CityPin`. Make 4.1 to 4.7 pass.
 
 ## 5. Replacement and reads
 
