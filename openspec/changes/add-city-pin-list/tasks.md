@@ -9,9 +9,9 @@ Each task is one commit. Each task starts with its failing test, run and shown f
 
 ## 2. Database
 
-- [ ] 2.1 Write the failing Testcontainers test: a `WANT_TO_GO` row with a `start_date` is rejected by the database. Run it and show it failing.
-- [ ] 2.2 Write the failing Testcontainers test: a row with `end_date` before `start_date` is rejected by the database. Run it and show it failing.
-- [ ] 2.3 Add `V15__add_city_pin_visit_period.sql` with the nullable `start_date` and `end_date` columns and the two check constraints `ck_user_city_pin_wanted_no_dates` and `ck_user_city_pin_dates_order`. Make 2.1 and 2.2 pass. Do not edit V9 or any applied migration.
+- [x] 2.1 Write the failing Testcontainers test: a `WANT_TO_GO` row with a `start_date` is rejected by the database. Run it and show it failing.
+- [x] 2.2 Write the failing Testcontainers test: a row with `end_date` before `start_date` is rejected by the database. Run it and show it failing.
+- [x] 2.3 Add `V15__add_city_pin_visit_period.sql` with the nullable `start_date` and `end_date` columns and the two check constraints `ck_user_city_pin_wanted_no_dates` and `ck_user_city_pin_dates_order`. Make 2.1 and 2.2 pass. Do not edit V9 or any applied migration.
 
 ## 3. Setting pins as a list
 
